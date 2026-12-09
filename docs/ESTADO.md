@@ -17,3 +17,8 @@
 - Lectura acotada sobre flujo de bytes y pruebas de regresión, interfaz y arranque sin red en emulador añadidos. CI pendiente.
 - La publicación de candidatos exige arranque exitoso en emulador. La firma comprueba permisos del APK release y certificado; todavía requiere ejecución con secretos del propietario.
 - No se ha certificado Android físico, HEIC/HEIF, auditoría integral ni rendimiento.
+
+## Decisión de distribución privada (2026-12-09)
+- CI #8, commit fb345cc: 30 pruebas Flutter aprobadas, análisis sin incidencias y APK debug compilado. Emulador pendiente al comprobar.
+- Se elimina el flujo de firma manual en esta rama. Nueva CI construye en modo release con firma automática de prueba, verifica manifiesto, firma y checksum; ejecución pendiente.
+- Se retiran firma comercial y validación física como puertas de distribución privada; riesgo de reinstalación entre versiones y rendimiento físico no medido. Auditoría de dependencias pendiente.
