@@ -1,11 +1,15 @@
 # oneCleanIA
 Aplicación de privacidad fotográfica de máxima fidelidad. Android primero, núcleo Dart reutilizable.
 
-## Piloto v0.1
+## Candidato v0.5
 Selección de JPEG, PNG o WebP; inspección local; retiro conservador de EXIF en archivos simples; comparación y exportación de copia tras igualdad exacta de dimensiones y píxeles decodificados. Se conservan perfiles ICC y datos visuales; no se recomprime. No se modifica el original. Se bloquean imágenes con posibles credenciales, orientación especial, animaciones y estructuras ambiguas. No es una limpieza de todos los metadatos. No elimina ni verifica SynthID. C2PA: inspección de contenedores, no validación de firma ni eliminación.
+
+Auditoría de hasta 20 imágenes en modo solo lectura, vista ampliable y cierre de sesión local. No se promete borrado seguro de cachés del sistema.
 
 ## APK
 [Android CI](https://github.com/night-daemon/limpiar-imagenes-ia/actions/workflows/android.yml): abrir una ejecución exitosa y descargar el artefacto **oneCleanIA-debug**. Descomprimir e instalar app-debug.apk en Android. Comparar SHA256SUMS.txt antes de instalar. Es un APK de depuración, no una versión publicada.
+
+Las compilaciones aprobadas de main pueden publicarse como pre-releases privadas en [Releases](https://github.com/night-daemon/limpiar-imagenes-ia/releases). La firma de producción requiere el entorno seguro y las pruebas indicadas en [docs/PRODUCCION.md](docs/PRODUCCION.md).
 
 ## Desarrollo
 Flutter 3.29.3, JDK 17 y Android SDK. Generar host Android desde la plantilla fijada:
