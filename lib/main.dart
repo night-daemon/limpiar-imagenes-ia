@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'core/container.dart';
 import 'core/audit.dart';
+import 'core/bounded_read.dart';
 import 'core/privacy.dart';
 import 'core/quality.dart';
 
@@ -31,7 +32,7 @@ class _HomeState extends State<Home> {
   int auditDone=0, auditTotal=0;
   Future<void> run(Future<void> Function() action) async {
     if(busy)return;
-    setState(()=>busy=true);
+    setState((){busy=true;auditDone=0;auditTotal=0;});
     try { await action(); }
     catch(e) { if(mounted) setState(()=>message=e is FormatException || e is StateError ? e.toString() : 'No se pudo completar la operación. Comprueba el archivo y los permisos.'); }
     finally { if(mounted)setState(()=>busy=false); }
@@ -42,7 +43,7 @@ class _HomeState extends State<Home> {
     setState((){original=null;output=null;info=null;originalFingerprint=null;message='Analizando...';});
     final file=r.files.single;
     if(file.size>maxFileBytes || await file.xFile.length()>maxFileBytes) throw StateError('Máximo 24 MiB.');
-    final bytes=await file.xFile.readAsBytes();
+    final bytes=await readBounded(file.xFile.openRead());
     final i=await compute(inspect,bytes);
     final f=await fingerprint(bytes);
     if(!mounted)return;
@@ -70,7 +71,7 @@ class _HomeState extends State<Home> {
       final index=results.length+1;
       try {
         if(file.size>maxFileBytes || await file.xFile.length()>maxFileBytes)throw StateError('Límite excedido');
-        final bytes=await file.xFile.readAsBytes();
+        final bytes=await readBounded(file.xFile.openRead());
         final entry=await compute(auditBytes,bytes);
         results.add('Imagen $index: ${entry.summary}');
       } catch (_) {
@@ -142,7 +143,7 @@ class _HomeState extends State<Home> {
         const SizedBox(height:16),
         Semantics(liveRegion:true,child:Text(message)),
         const SizedBox(height:24),
-        const Text('Candidato 0.5 · No certifica autenticidad ni elimina SynthID. Las credenciales de procedencia se conservan.'),
+        const Text('Candidato 0.9 · No certifica autenticidad ni elimina SynthID. Las credenciales de procedencia se conservan.'),
       ])),
     );
   }
