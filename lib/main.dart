@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'core/container.dart';
+import 'core/audit.dart';
 import 'core/privacy.dart';
 import 'core/quality.dart';
 
@@ -26,11 +27,13 @@ class _HomeState extends State<Home> {
   Fingerprint? originalFingerprint;
   String message='Selecciona una fotografía propia o autorizada.';
   bool busy=false;
+  List<String> auditResults=const [];
+  int auditDone=0, auditTotal=0;
   Future<void> run(Future<void> Function() action) async {
     if(busy)return;
     setState(()=>busy=true);
     try { await action(); }
-    catch(e) { if(mounted) setState(()=>message=e.toString()); }
+    catch(e) { if(mounted) setState(()=>message=e is FormatException || e is StateError ? e.toString() : 'No se pudo completar la operación. Comprueba el archivo y los permisos.'); }
     finally { if(mounted)setState(()=>busy=false); }
   }
   Future<void> pick()=>run(()async{
@@ -38,13 +41,53 @@ class _HomeState extends State<Home> {
     if(r==null || !mounted)return;
     setState((){original=null;output=null;info=null;originalFingerprint=null;message='Analizando...';});
     final file=r.files.single;
-    if(file.size>maxFileBytes) throw StateError('Máximo 24 MiB.');
+    if(file.size>maxFileBytes || await file.xFile.length()>maxFileBytes) throw StateError('Máximo 24 MiB.');
     final bytes=await file.xFile.readAsBytes();
     final i=await compute(inspect,bytes);
     final f=await fingerprint(bytes);
     if(!mounted)return;
     setState((){original=bytes;info=i;originalFingerprint=f;message='Imagen analizada. El archivo original permanece intacto.';});
   });
+  void clearSession() {
+    if(busy)return;
+    setState((){
+      original=null; output=null; info=null; originalFingerprint=null;
+      auditResults=const []; auditDone=0; auditTotal=0;
+      message='Sesión cerrada. Los archivos del usuario se conservan.';
+    });
+    // Drop decoded thumbnail cache; does not promise secure erasure of OS caches.
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
+  }
+  Future<void> auditBatch()=>run(()async{
+    final r=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['jpg','jpeg','png','webp'],allowMultiple:true,withData:false);
+    if(r==null||!mounted)return;
+    if(r.files.length>20)throw StateError('Selecciona como máximo 20 imágenes.');
+    setState((){auditResults=[];auditDone=0;auditTotal=r.files.length;message='Auditoría estructural local en curso.';});
+    final results=<String>[];
+    for(final file in r.files) {
+      if(!mounted)return;
+      final index=results.length+1;
+      try {
+        if(file.size>maxFileBytes || await file.xFile.length()>maxFileBytes)throw StateError('Límite excedido');
+        final bytes=await file.xFile.readAsBytes();
+        final entry=await compute(auditBytes,bytes);
+        results.add('Imagen $index: ${entry.summary}');
+      } catch (_) {
+        results.add('Imagen $index: no compatible o no accesible.');
+      }
+      if(!mounted)return;
+      setState((){auditResults=List.unmodifiable(results);auditDone=results.length;});
+    }
+    if(mounted)setState(()=>message='Auditoría terminada. No modifica archivos ni verifica firmas.');
+  });
+  void preview(Uint8List bytes,String title) {
+    showDialog<void>(context:context,builder:(context)=>Dialog.fullscreen(
+      child:Scaffold(appBar:AppBar(title:Text(title)),body:InteractiveViewer(
+        minScale:0.5,maxScale:4,child:Center(child:Image.memory(bytes,cacheWidth:1600,fit:BoxFit.contain)),
+      )),
+    ));
+  }
   Future<void> process()=>run(()async{
     final bytes=original, before=originalFingerprint;
     if(bytes==null || before==null)return;
@@ -65,19 +108,20 @@ class _HomeState extends State<Home> {
   @override Widget build(BuildContext context) {
     final i=info,f=originalFingerprint;
     return Scaffold(
-      appBar:AppBar(title:const Text('oneCleanIA')),
+      appBar:AppBar(title:const Text('oneCleanIA'),actions:[IconButton(onPressed:busy?null:clearSession,tooltip:'Cerrar sesión local',icon:const Icon(Icons.delete_outline))]),
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
         Text('Máxima fidelidad',style:Theme.of(context).textTheme.headlineMedium),
         const Text('Procesamiento local · Original intacto'),
         const SizedBox(height:20),
         FilledButton.icon(onPressed:busy?null:pick,icon:const Icon(Icons.add_photo_alternate_outlined),label:const Text('Seleccionar fotografía')),
-        if(busy)const LinearProgressIndicator(),
+        OutlinedButton.icon(onPressed:busy?null:auditBatch,icon:const Icon(Icons.fact_check_outlined),label:const Text('Auditar lote (solo lectura)')),
+        if(busy)LinearProgressIndicator(value:auditTotal>0&&auditDone<auditTotal?auditDone/auditTotal:null),
         if(original!=null)...[
           const SizedBox(height:16),
           Row(children:[
-            Expanded(child:Column(children:[const Text('Original'),Image.memory(original!,cacheWidth:480,height:160,fit:BoxFit.contain)])),
+            Expanded(child:Column(children:[const Text('Original'),GestureDetector(onTap:()=>preview(original!,'Original'),child:Image.memory(original!,cacheWidth:480,height:160,fit:BoxFit.contain))])),
             const SizedBox(width:8),
-            Expanded(child:Column(children:[const Text('Resultado'),if(output!=null)Image.memory(output!,cacheWidth:480,height:160,fit:BoxFit.contain)else const SizedBox(height:160,child:Center(child:Icon(Icons.image_outlined,size:36)))]))
+            Expanded(child:Column(children:[const Text('Resultado'),if(output!=null)GestureDetector(onTap:()=>preview(output!,'Resultado'),child:Image.memory(output!,cacheWidth:480,height:160,fit:BoxFit.contain))else const SizedBox(height:160,child:Center(child:Icon(Icons.image_outlined,size:36)))]))
           ]),
           Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('${i!.kind.name.toUpperCase()} · ${f!.width} × ${f.height} px'),
@@ -89,10 +133,16 @@ class _HomeState extends State<Home> {
           FilledButton(onPressed:busy||i.credentialsPossible||i.complex?null:process,child:const Text('Retirar EXIF compatible')),
           OutlinedButton.icon(onPressed:busy||output==null?null:save,icon:const Icon(Icons.save_alt),label:const Text('Guardar copia')),
         ],
+        if(auditResults.isNotEmpty)...[
+          const SizedBox(height:16),
+          Text('Auditoría: $auditDone/$auditTotal',style:Theme.of(context).textTheme.titleMedium),
+          for(final line in auditResults) Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Text(line)),
+          const Text('No se han modificado archivos. La ausencia de un contenedor reconocido no prueba autenticidad.'),
+        ],
         const SizedBox(height:16),
         Semantics(liveRegion:true,child:Text(message)),
         const SizedBox(height:24),
-        const Text('Piloto 0.1 · No certifica autenticidad ni elimina SynthID. Las credenciales de procedencia se conservan.'),
+        const Text('Candidato 0.5 · No certifica autenticidad ni elimina SynthID. Las credenciales de procedencia se conservan.'),
       ])),
     );
   }
