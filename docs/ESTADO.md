@@ -10,3 +10,10 @@
 - CI/CD: publicación de pre-release debug tras CI verde en main; firma de producción separada, requiere secretos seguros del propietario.
 - Pruebas físicas, rendimiento, validación criptográfica y auditoría de seguridad: pendientes.
 - No declarar versión estable hasta superar las puertas de docs/PRODUCCION.md.
+
+## Candidato 0.9
+- v0.5: CI #4 aprobada (16 pruebas), PR #1 fusionado en main; APK disponible.
+- Nuevo alcance acordado: sin motores de eliminación/reemplazo de SynthID y C2PA. Véase ALCANCE_V1.md.
+- Lectura acotada sobre flujo de bytes y pruebas de regresión, interfaz y arranque sin red en emulador añadidos. CI pendiente.
+- La publicación de candidatos exige arranque exitoso en emulador. La firma comprueba permisos del APK release y certificado; todavía requiere ejecución con secretos del propietario.
+- No se ha certificado Android físico, HEIC/HEIF, auditoría integral ni rendimiento.
