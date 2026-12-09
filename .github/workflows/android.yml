@@ -43,8 +43,31 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  prerelease:
+  smoke:
     needs: pilot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: oneCleanIA-debug
+          path: dist
+      - name: Verify artifact and enable KVM
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: bash tool/android_smoke.sh dist/app-debug.apk
+
+  prerelease:
+    needs: [pilot, smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
