@@ -9,7 +9,7 @@ Auditoría de hasta 20 imágenes en modo solo lectura, vista ampliable y cierre 
 ## APK
 [Android CI](https://github.com/night-daemon/limpiar-imagenes-ia/actions/workflows/android.yml): abrir una ejecución exitosa y descargar el artefacto **oneCleanIA-private** (nueva CI). Descomprimir e instalar app-release.apk en Android. Comparar SHA256SUMS.txt antes de instalar. Modo release con firma automática de prueba, no firma comercial. Los candidatos anteriores siguen disponibles como APK debug.
 
-Las compilaciones aprobadas de main pueden publicarse como pre-releases privadas en [Releases](https://github.com/night-daemon/limpiar-imagenes-ia/releases). No se requieren secretos ni clave del propietario para distribución privada. Si cambia el certificado, se necesita reinstalar; respaldar datos. Validación física y rendimiento no certificados; véase [docs/PRODUCCION.md](docs/PRODUCCION.md).
+Las compilaciones de PR integrados por el propietario y aprobadas por CI pueden publicarse como pre-releases en [Releases](https://github.com/night-daemon/limpiar-imagenes-ia/releases). No se requieren secretos ni clave del propietario para distribución privada. Si cambia el certificado, se necesita reinstalar; respaldar datos. Validación física y rendimiento no certificados; véase [docs/PRODUCCION.md](docs/PRODUCCION.md).
 
 ## Desarrollo
 Flutter 3.29.3, JDK 17 y Android SDK. Generar host Android desde la plantilla fijada:
@@ -21,4 +21,4 @@ flutter analyze
 flutter test
 flutter build apk --release
 ```
-No subir imágenes privadas al repositorio. Véanse docs/CRITERIOS_ACEPTACION.md y docs/ESTADO.md. La CI debe aprobarse antes de considerar el candidato instalable. Licencia por definir; repositorio privado.
+No subir imágenes privadas al repositorio. Véanse docs/CRITERIOS_ACEPTACION.md y docs/ESTADO.md. La CI debe aprobarse antes de considerar el candidato instalable. Licencia MIT propuesta para revisión del propietario; repositorio aún privado. Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para las reglas de contribución, aprobación y publicación.
