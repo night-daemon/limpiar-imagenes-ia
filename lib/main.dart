@@ -28,14 +28,15 @@ class _HomeState extends State<Home> {
   Fingerprint? originalFingerprint;
   String message='Selecciona una fotografía propia o autorizada.';
   bool busy=false;
+  bool auditing=false;
   List<String> auditResults=const [];
   int auditDone=0, auditTotal=0;
   Future<void> run(Future<void> Function() action) async {
     if(busy)return;
-    setState((){busy=true;auditDone=0;auditTotal=0;});
+    setState(()=>busy=true);
     try { await action(); }
     catch(e) { if(mounted) setState(()=>message=e is FormatException || e is StateError ? e.toString() : 'No se pudo completar la operación. Comprueba el archivo y los permisos.'); }
-    finally { if(mounted)setState(()=>busy=false); }
+    finally { if(mounted)setState((){busy=false;auditing=false;}); }
   }
   Future<void> pick()=>run(()async{
     final r=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['jpg','jpeg','png','webp'],withData:false);
@@ -64,7 +65,7 @@ class _HomeState extends State<Home> {
     final r=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['jpg','jpeg','png','webp'],allowMultiple:true,withData:false);
     if(r==null||!mounted)return;
     if(r.files.length>20)throw StateError('Selecciona como máximo 20 imágenes.');
-    setState((){auditResults=[];auditDone=0;auditTotal=r.files.length;message='Auditoría estructural local en curso.';});
+    setState((){auditing=true;auditResults=[];auditDone=0;auditTotal=r.files.length;message='Auditoría estructural local en curso.';});
     final results=<String>[];
     for(final file in r.files) {
       if(!mounted)return;
@@ -116,7 +117,7 @@ class _HomeState extends State<Home> {
         const SizedBox(height:20),
         FilledButton.icon(onPressed:busy?null:pick,icon:const Icon(Icons.add_photo_alternate_outlined),label:const Text('Seleccionar fotografía')),
         OutlinedButton.icon(onPressed:busy?null:auditBatch,icon:const Icon(Icons.fact_check_outlined),label:const Text('Auditar lote (solo lectura)')),
-        if(busy)LinearProgressIndicator(value:auditTotal>0&&auditDone<auditTotal?auditDone/auditTotal:null),
+        if(busy)LinearProgressIndicator(value:auditing&&auditTotal>0?auditDone/auditTotal:null),
         if(original!=null)...[
           const SizedBox(height:16),
           Row(children:[
