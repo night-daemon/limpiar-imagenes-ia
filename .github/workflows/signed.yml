@@ -28,6 +28,19 @@ jobs:
       - run: flutter analyze
       - run: flutter test --reporter expanded
       - run: flutter build apk --release
+      - name: Check release manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          analyzer=$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer | sort -V | tail -n1)
+          test -x "$analyzer"
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          test "$("$analyzer" manifest debuggable "$apk")" = false
+          "$analyzer" manifest permissions "$apk" > "$RUNNER_TEMP/oneclean-permissions.txt"
+          if grep -Eq 'android.permission.(INTERNET|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|MANAGE_EXTERNAL_STORAGE)' "$RUNNER_TEMP/oneclean-permissions.txt"; then
+            echo 'Unexpected permission in release APK'
+            exit 1
+          fi
       - name: Sign and verify release APK
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
