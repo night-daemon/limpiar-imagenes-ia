@@ -1,9 +1,20 @@
 # oneCleanIA
+Aplicación de privacidad fotográfica de máxima fidelidad. Android primero, núcleo Dart reutilizable.
 
-Aplicación Android-first de privacidad fotográfica y control de fidelidad. Procesamiento local, arquitectura modular en Flutter/Dart y conservación del original.
+## Piloto v0.1
+Selección de JPEG, PNG o WebP; inspección local; retiro conservador de EXIF en archivos simples; comparación y exportación de copia tras igualdad exacta de dimensiones y píxeles decodificados. Se conservan perfiles ICC y datos visuales; no se recomprime. No se modifica el original. Se bloquean imágenes con posibles credenciales, orientación especial, animaciones y estructuras ambiguas. No es una limpieza de todos los metadatos. No elimina ni verifica SynthID. C2PA: inspección de contenedores, no validación de firma ni eliminación.
 
-## Estado
-Candidato piloto en construcción. No se afirma eliminación de SynthID ni validación en dispositivo. Las credenciales de procedencia se deben tratar explícitamente; su ausencia no demuestra autenticidad.
+## APK
+[Android CI](https://github.com/night-daemon/limpiar-imagenes-ia/actions/workflows/android.yml): abrir una ejecución exitosa y descargar el artefacto **oneCleanIA-debug**. Descomprimir e instalar app-debug.apk en Android. Comparar SHA256SUMS.txt antes de instalar. Es un APK de depuración, no una versión publicada.
 
-## Compilación
-Consultar Actions para resultados y artefactos de Android CI.
+## Desarrollo
+Flutter 3.29.3, JDK 17 y Android SDK. Generar host Android desde la plantilla fijada:
+```bash
+flutter create --no-pub --platforms=android --project-name onecleania --org com.onecleania /tmp/onecleania
+cp -R /tmp/onecleania/android .
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+No subir imágenes privadas al repositorio. Véanse docs/CRITERIOS_ACEPTACION.md y docs/ESTADO.md. La CI debe aprobarse antes de considerar el candidato instalable. Licencia por definir; repositorio privado.
