@@ -9,5 +9,5 @@ Producto Android-first de privacidad personal y control de fidelidad, sin integr
 ## Exclusiones y pendientes
 - SynthID y C2PA: no se implementarán sus motores de eliminación o sustitución. El inspector no es una validación criptográfica.
 - HEIC/HEIF, HDR y animación: no admitidos en esta versión; no se promete soporte.
-- La firma estable, la validación física, las mediciones de recursos y una auditoría de dependencias y licencias siguen siendo puertas reales de producción.
+- Distribución privada con firma automática de prueba, sin secretos del propietario. Se difieren validación física y mediciones por decisión del propietario; no equivalen a pruebas aprobadas. Auditoría de dependencias y licencias pendiente de evidencia.
 - Las pruebas de arranque no equivalen a pruebas completas de proveedores de documentos ni de exportación en dispositivos físicos.
