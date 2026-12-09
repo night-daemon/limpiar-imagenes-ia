@@ -42,3 +42,29 @@ jobs:
             build/app/outputs/flutter-apk/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+
+  prerelease:
+    needs: pilot
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: oneCleanIA-debug
+          path: dist
+      - name: Publish verified debug candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          tag="candidate-${COMMIT_SHA:0:12}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Candidate already published for this commit."
+          else
+            gh release create "$tag" --target "$COMMIT_SHA" --prerelease --title "oneCleanIA candidate $tag" --notes "APK debug para pruebas Android. No es una versión estable. Conserva credenciales; SynthID no verificado." dist/app-debug.apk dist/SHA256SUMS.txt
+          fi
