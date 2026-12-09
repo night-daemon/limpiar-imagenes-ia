@@ -75,11 +75,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Record disk headroom before emulator
+        run: df -h "$HOME" "$ANDROID_HOME"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           arch: x86_64
           target: google_apis
+          # Bound userdata allocation on hosted runners (default image requests ~7 GiB).
+          disk-size: 3G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash tool/android_smoke.sh dist/app-release.apk
 
   prerelease:
