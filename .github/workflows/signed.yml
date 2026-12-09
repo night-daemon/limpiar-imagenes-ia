@@ -1,0 +1,61 @@
+name: Android signed release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signed:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: android-production
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - name: Generate Android host
+        run: |
+          flutter create --no-pub --platforms=android --project-name onecleania --org com.onecleania "$RUNNER_TEMP/onecleania"
+          cp -R "$RUNNER_TEMP/onecleania/android" .
+          sed -i 's/android:label="onecleania"/android:label="oneCleanIA"/' android/app/src/main/AndroidManifest.xml
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test --reporter expanded
+      - run: flutter build apk --release
+      - name: Sign and verify release APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EXPECTED_CERT: ${{ secrets.ANDROID_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_B64:?missing keystore}" "${STORE_PASS:?missing store password}" "${KEY_ALIAS:?missing alias}" "${KEY_PASS:?missing key password}" "${EXPECTED_CERT:?missing certificate digest}"
+          umask 077
+          ks=$(mktemp "$RUNNER_TEMP/oneclean.XXXXXXXX")
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$ks"
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)
+          test -x "$signer"
+          mkdir -p dist
+          "$signer" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out dist/oneCleanIA-release.apk build/app/outputs/flutter-apk/app-release.apk
+          "$signer" verify --verbose --print-certs dist/oneCleanIA-release.apk > dist/SIGNATURE.txt
+          actual=$(awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/{print $2}' dist/SIGNATURE.txt | tr '[:upper:]' '[:lower:]')
+          expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          test "${#actual}" -eq 64
+          test "$actual" = "$expected"
+          (cd dist && sha256sum oneCleanIA-release.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oneCleanIA-signed-candidate
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
