@@ -28,7 +28,8 @@ jobs:
       - run: flutter pub get
       - name: Validate quality scripts
         run: |
-          bash -n tool/quality.sh tool/install_hooks.sh
+          bash -n tool/quality.sh
+          bash -n tool/install_hooks.sh
           sh -n .githooks/pre-commit
       - name: Verify Dart formatting (read-only repository)
         run: |
