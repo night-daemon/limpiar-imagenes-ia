@@ -15,6 +15,10 @@ Por decisión del titular, el proyecto utiliza herramientas gratuitas y no reali
 Las compilaciones de PR integrados por el propietario y aprobadas por CI pueden publicarse como pre-releases en [Releases](https://github.com/night-daemon/limpiar-imagenes-ia/releases). No se requieren secretos ni clave del propietario para distribución privada. Si cambia el certificado, se necesita reinstalar; respaldar datos. Validación física y rendimiento no certificados; véase [docs/PRODUCCION.md](docs/PRODUCCION.md).
 
 ## Identidad
+![Identidad visual de Limpiar Metadatos IA](branding/feature-graphic.svg)
+
+[Recursos de identidad](branding/README.md) · [Propuesta de metadatos del repositorio](docs/IDENTIDAD_REPOSITORIO.md)
+
 Nombre comercial: **Limpiar Metadatos IA**. Se conservan los identificadores técnicos del proyecto (`onecleania`, `com.onecleania.onecleania`) y el nombre del artefacto CI `oneCleanIA-private` por compatibilidad.
 
 ## Desarrollo

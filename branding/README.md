@@ -10,4 +10,7 @@ inkscape branding/icon.svg --export-filename=icon-512.png --export-width=512 --e
 inkscape branding/feature-graphic.svg --export-filename=feature-1024x500.png --export-width=1024 --export-height=500
 ```
  
-Para tienda, confirmar 32-bit PNG de icono, gráfico sin alfa, tamaño y capturas reales. No usar capturas simuladas como evidencia de funciones.
+## Recursos de comunicación
+Los originales SVG de esta carpeta son los recursos versionados de la identidad. Las propuestas gráficas PNG adicionales se revisan por separado; no son capturas de la aplicación. No presentan evidencia de seguridad, autenticidad ni certificación.
+
+La decisión de costo cero archiva la publicación en Google Play. Las piezas de comunicación solo deben describir el proyecto experimental y solicitar revisión y contribuciones, sin presentar un candidato como producto certificado ni promocionar la eliminación de marcas de procedencia. Véase [política de seguridad](../SECURITY.md) y [ADR 0001](../docs/ADR/0001-COSTO-CERO.md).
