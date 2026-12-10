@@ -13,4 +13,6 @@ inkscape branding/feature-graphic.svg --export-filename=feature-1024x500.png --e
 ## Recursos de comunicación
 Los originales SVG de esta carpeta son los recursos versionados de la identidad. Las propuestas gráficas PNG adicionales se revisan por separado; no son capturas de la aplicación. No presentan evidencia de seguridad, autenticidad ni certificación.
 
-La decisión de costo cero archiva la publicación en Google Play. Las piezas de comunicación solo deben describir el proyecto experimental y solicitar revisión y contribuciones, sin presentar un candidato como producto certificado ni promocionar la eliminación de marcas de procedencia. Véase [política de seguridad](../SECURITY.md) y [ADR 0001](../docs/ADR/0001-COSTO-CERO.md).
+Las piezas de comunicación solo deben describir el proyecto experimental y solicitar revisión y contribuciones, sin presentar un candidato como producto certificado ni promocionar la eliminación de marcas de procedencia. Véase [política de seguridad](../SECURITY.md) y [distribución y aceptación](../docs/PRODUCCION.md).
+
+Nombre del repositorio: `night-daemon/limpiar-metadatos-ia`. El nombre comercial es independiente del paquete Dart y del applicationId de Android, que se mantienen por compatibilidad. Los topics y About se administran en GitHub; no son criterios de aceptación funcional.
