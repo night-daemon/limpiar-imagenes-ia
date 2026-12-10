@@ -1,4 +1,4 @@
-# Contribuir a oneCleanIA
+# Contribuir a Limpiar Metadatos IA
 
 ## Modelo de gobernanza
 El repositorio oficial admite propuestas por fork y pull request. @elmer-365 es el único propietario de código y responsable del visto bueno (VB). Las revisiones técnicas de otras personas son consultivas; no sustituyen su aprobación. Solo el propietario realiza el merge oficial. No se permite push directo a main, force push ni eliminación de main.

@@ -24,9 +24,9 @@ jobs:
         run: |
           flutter create --no-pub --platforms=android --project-name onecleania --org com.onecleania "$RUNNER_TEMP/onecleania"
           cp -R "$RUNNER_TEMP/onecleania/android" .
-          sed -i 's/android:label="onecleania"/android:label="Limpiar Imágenes IA"/; s|@mipmap/ic_launcher|@mipmap/limpiar_imagenes_launcher|g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="onecleania"/android:label="Limpiar Metadatos IA"/; s|@mipmap/ic_launcher|@mipmap/limpiar_imagenes_launcher|g' android/app/src/main/AndroidManifest.xml
           cp -R branding/android/res/. android/app/src/main/res/
-          grep -F 'android:label="Limpiar Imágenes IA"' android/app/src/main/AndroidManifest.xml
+          grep -F 'android:label="Limpiar Metadatos IA"' android/app/src/main/AndroidManifest.xml
           grep -F '@mipmap/limpiar_imagenes_launcher' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - name: Validate quality scripts
@@ -156,5 +156,5 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Candidate already published for this commit."
           else
-            gh release create "$tag" --target "$COMMIT_SHA" --prerelease --title "oneCleanIA candidate $tag" --notes "APK privado en modo release, firmado automáticamente con certificado de prueba. Puede requerir reinstalación en futuras versiones. No apto para tiendas ni certificado en dispositivos físicos. Candidato experimental; no certifica autenticidad ni verificación de SynthID. No apto para publicación en tienda sin revisión de alcance y cumplimiento." dist/app-release.apk dist/SHA256SUMS.txt dist/PERMISSIONS.txt dist/SIGNATURE.txt dist/BUILD_INFO.txt
+            gh release create "$tag" --target "$COMMIT_SHA" --prerelease --title "Limpiar Metadatos IA - candidato $tag" --notes "APK privado en modo release, firmado automáticamente con certificado de prueba. Puede requerir reinstalación en futuras versiones. No apto para tiendas ni certificado en dispositivos físicos. Candidato experimental; no certifica autenticidad ni verificación de SynthID. No apto para publicación en tienda sin revisión de alcance y cumplimiento." dist/app-release.apk dist/SHA256SUMS.txt dist/PERMISSIONS.txt dist/SIGNATURE.txt dist/BUILD_INFO.txt
           fi

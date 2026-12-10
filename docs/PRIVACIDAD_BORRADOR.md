@@ -1,4 +1,4 @@
-# Borrador de política de privacidad — Limpiar Imágenes IA
+# Borrador de política de privacidad — Limpiar Metadatos IA
 
 Estado: borrador, no publicar como declaración definitiva. Responsable: titular de night-daemon/limpiar-imagenes-ia; nombre legal y correo de contacto pendientes de confirmar.
  

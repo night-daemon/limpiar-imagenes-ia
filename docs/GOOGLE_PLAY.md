@@ -1,9 +1,9 @@
-# Preparación de Limpiar Imágenes IA para Google Play
+# Preparación de Limpiar Metadatos IA para Google Play
 
 Estado: propuesta técnica, no autorización de publicación. Fecha: 2026-12-09.
 
 ## Identidad
-- Marca y nombre visible: Limpiar Imágenes IA (19 caracteres).
+- Marca y nombre visible: Limpiar Metadatos IA (20 caracteres).
 - Repositorio: night-daemon/limpiar-imagenes-ia, MIT.
 - Categoría prevista: Fotografía. Idioma base: español.
 - Identificador Android existente: com.onecleania.onecleania. No cambiarlo inadvertidamente.
@@ -30,8 +30,8 @@ El código base del PR #6 incluye eliminación de segmentos C2PA/TEXT en privacy
 - [ ] Revisión de Play y publicación explícita por el propietario.
 
 ## Ficha propuesta para una versión aprobada
-Nombre: Limpiar Imágenes IA
-Descripción breve: Fotografía y auditoría local de imágenes. Proyecto de código abierto.
+Nombre: Limpiar Metadatos IA
+Descripción breve: Inspección de imágenes, privacidad fotográfica y gestión local de metadatos.
 Descripción larga: Herramienta experimental de fotografía para Android. Permite seleccionar imágenes, inspeccionar su formato y estructura y consultar resultados de auditoría local. El código fuente se publica bajo licencia MIT. No certifica autenticidad ni identifica SynthID. La disponibilidad y funciones se deben confirmar con la versión enviada a revisión.
 No presentar el candidato actual como certificado ni como producto disponible en Play. Capturas únicamente de la versión aprobada.
 

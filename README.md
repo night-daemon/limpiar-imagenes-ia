@@ -1,8 +1,8 @@
-# Limpiar Imágenes IA
+# Limpiar Metadatos IA
 Aplicación de privacidad fotográfica de máxima fidelidad. Android primero, núcleo Dart reutilizable.
 
 ## Candidato v0.9
-Selección de JPEG, PNG o WebP; inspección local; retiro conservador de EXIF en archivos simples; comparación y exportación de copia tras igualdad exacta de dimensiones y píxeles decodificados. Se conservan perfiles ICC y datos visuales; no se recomprime. No se modifica el original. El candidato actual es experimental y su motor requiere revisión de conservación de procedencia y estructuras especiales antes de una distribución pública. No certifica autenticidad ni verifica SynthID. Consultar el bloqueo de publicación en [Preparación para Google Play](docs/GOOGLE_PLAY.md).
+Selección de JPEG, PNG o WebP; inspección local; retiro conservador de EXIF en archivos simples; comparación y exportación de copia tras igualdad exacta de dimensiones y píxeles decodificados. Se conservan perfiles ICC y datos visuales; no se recomprime. No se modifica el original. El candidato actual es experimental: el motor incorporado en el PR #6 también retira segmentos C2PA y texto PNG. La conservación de procedencia y estructuras especiales requiere revisión antes de una distribución pública. No certifica autenticidad ni verifica SynthID. Consultar el bloqueo de publicación en [Preparación para Google Play](docs/GOOGLE_PLAY.md).
 
 Auditoría de hasta 20 imágenes en modo solo lectura, vista ampliable y cierre de sesión local. No se promete borrado seguro de cachés del sistema.
 
@@ -10,6 +10,9 @@ Auditoría de hasta 20 imágenes en modo solo lectura, vista ampliable y cierre 
 [Android CI](https://github.com/night-daemon/limpiar-imagenes-ia/actions/workflows/android.yml): abrir una ejecución exitosa y descargar el artefacto **oneCleanIA-private** (nueva CI). Descomprimir e instalar app-release.apk en Android. Comparar SHA256SUMS.txt antes de instalar. Modo release con firma automática de prueba, no firma comercial. BUILD_INFO.txt identifica el commit y el versionCode de candidatos generados con la nueva CI. Los candidatos anteriores siguen disponibles como APK debug.
 
 Las compilaciones de PR integrados por el propietario y aprobadas por CI pueden publicarse como pre-releases en [Releases](https://github.com/night-daemon/limpiar-imagenes-ia/releases). No se requieren secretos ni clave del propietario para distribución privada. Si cambia el certificado, se necesita reinstalar; respaldar datos. Validación física y rendimiento no certificados; véase [docs/PRODUCCION.md](docs/PRODUCCION.md).
+
+## Identidad
+Nombre comercial: **Limpiar Metadatos IA**. Se conservan los identificadores técnicos del proyecto (`onecleania`, `com.onecleania.onecleania`) y el nombre del artefacto CI `oneCleanIA-private` por compatibilidad.
 
 ## Desarrollo
 Flutter 3.29.3, JDK 17 y Android SDK. Generar host Android desde la plantilla fijada:

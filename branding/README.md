@@ -1,5 +1,5 @@
-# Identidad visual
-Color principal #087F73, fondo oscuro #075950, blanco #FFFFFF y acento #C8F27D. Símbolo: fotografía estilizada, sin logotipos de Google ni sellos de autenticidad.
+# Identidad visual — Limpiar Metadatos IA
+Color principal #087F73, fondo oscuro #075950, blanco #FFFFFF y acento #C8F27D. Símbolo: fotografía estilizada y código, sin logotipos de Google ni sellos de autenticidad. Eslogan: Tus imágenes, tu privacidad.
  
 Fuentes editables: icon.svg (512×512) y feature-graphic.svg (1024×500). El overlay Android se copia al host generado en CI. Variantes del launcher: vector base y adaptive icon API 26+.
  
