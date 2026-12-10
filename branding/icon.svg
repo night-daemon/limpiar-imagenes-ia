@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <title>Limpiar Metadatos IA — icono</title>
+  <rect width="108" height="108" fill="#087F73"/>
+    <g transform="translate(12.9 12.9) scale(.76)">
+      <rect x="23" y="25" width="62" height="58" rx="9" stroke="#FFFFFF" stroke-width="4" fill="none"/>
+      <circle cx="67" cy="41" r="6" fill="#C8F27D"/>
+      <path d="M29 72L44 53L57 66L67 55L79 72Z" fill="#FFFFFF"/>
+      <circle cx="84" cy="82" r="18" fill="#075950" stroke="#C8F27D" stroke-width="2"/>
+      <path d="M78 76L72 82L78 88M90 76L96 82L90 88" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+</svg>

@@ -4,7 +4,7 @@ import 'package:onecleania/main.dart';
 void main() {
   testWidgets('inicio disponible', (tester) async {
     await tester.pumpWidget(const OneCleanApp());
-    expect(find.text('oneCleanIA'), findsOneWidget);
+    expect(find.text('Limpiar Metadatos IA'), findsOneWidget);
     expect(find.text('Seleccionar fotografía'), findsOneWidget);
   });
   testWidgets('auditoría y cierre de sesión accesibles', (tester) async {

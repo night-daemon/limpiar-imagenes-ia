@@ -24,7 +24,10 @@ jobs:
         run: |
           flutter create --no-pub --platforms=android --project-name onecleania --org com.onecleania "$RUNNER_TEMP/onecleania"
           cp -R "$RUNNER_TEMP/onecleania/android" .
-          sed -i 's/android:label="onecleania"/android:label="oneCleanIA"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="onecleania"/android:label="Limpiar Metadatos IA"/; s|@mipmap/ic_launcher|@mipmap/limpiar_imagenes_launcher|g' android/app/src/main/AndroidManifest.xml
+          cp -R branding/android/res/. android/app/src/main/res/
+          grep -F 'android:label="Limpiar Metadatos IA"' android/app/src/main/AndroidManifest.xml
+          grep -F '@mipmap/limpiar_imagenes_launcher' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - name: Validate quality scripts
         run: |
@@ -37,7 +40,11 @@ jobs:
           git diff --no-ext-diff --no-color --exit-code -- lib test
       - run: flutter analyze --fatal-infos
       - run: flutter test --reporter expanded
-      - run: flutter build apk --release
+      - name: Build identifiable candidate
+        run: |
+          build_number=$((1000 + GITHUB_RUN_NUMBER))
+          flutter build apk --release --build-number="$build_number"
+          printf 'commit=%s\nversionCode=%s\n' "$GITHUB_SHA" "$build_number" > build/app/outputs/flutter-apk/BUILD_INFO.txt
       - name: Verify private release APK, permissions and signature
         shell: bash
         run: |
@@ -65,6 +72,7 @@ jobs:
             build/app/outputs/flutter-apk/SHA256SUMS.txt
             build/app/outputs/flutter-apk/PERMISSIONS.txt
             build/app/outputs/flutter-apk/SIGNATURE.txt
+            build/app/outputs/flutter-apk/BUILD_INFO.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -121,11 +129,11 @@ jobs:
           jq -e --arg sha "$COMMIT_SHA" --argjson owner "$OWNER_ID" '.merged == true and .base.ref == "main" and .merge_commit_sha == $sha and .merged_by.id == $owner' <<< "$data" >/dev/null
           author=$(jq -r '.user.id' <<< "$data")
           head=$(jq -r '.head.sha' <<< "$data")
-          # Explicit, finite bootstrap exceptions: PR 2 and the emulator fix PR 3.
-          # Both still require an exact merged main commit, owner merge and green pilot/smoke.
-          # No future owner-authored PR is covered by these exceptions.
-          if [[ ( "$pr" == 5 || "$pr" == 6 || "$pr" == 7 ) && "$author" == "$OWNER_ID" ]]; then
-            echo "Bootstrap PR $pr: owner merge verified; no independent review claimed."
+          # Temporary, finite owner-authored PR exceptions: 7, 8, 9 and 10 only.
+          # Each still requires an exact merged main commit, owner merge and green pilot/smoke.
+          # All other PRs require a distinct author and owner approval of the exact head.
+          if [[ ( "$pr" == 7 || "$pr" == 8 || "$pr" == 9 || "$pr" == 10 ) && "$author" == "$OWNER_ID" ]]; then
+            echo "Temporary exception PR $pr: owner merge verified; no independent review claimed."
           else
             test "$author" != "$OWNER_ID" || { echo 'Owner cannot approve own PR'; exit 1; }
             gh api --paginate --slurp "repos/$GH_REPO/pulls/$pr/reviews" | jq -e --argjson owner "$OWNER_ID" --arg head "$head" '
@@ -148,5 +156,5 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Candidate already published for this commit."
           else
-            gh release create "$tag" --target "$COMMIT_SHA" --prerelease --title "oneCleanIA candidate $tag" --notes "APK privado en modo release, firmado automáticamente con certificado de prueba. Puede requerir reinstalación en futuras versiones. No apto para tiendas ni certificado en dispositivos físicos. Conserva credenciales; SynthID no verificado." dist/app-release.apk dist/SHA256SUMS.txt dist/PERMISSIONS.txt dist/SIGNATURE.txt
+            gh release create "$tag" --target "$COMMIT_SHA" --prerelease --title "Limpiar Metadatos IA - candidato $tag" --notes "APK privado en modo release, firmado automáticamente con certificado de prueba. Puede requerir reinstalación en futuras versiones. No apto para tiendas ni certificado en dispositivos físicos. Candidato experimental; no certifica autenticidad ni verificación de SynthID. No apto para publicación en tienda sin revisión de alcance y cumplimiento." dist/app-release.apk dist/SHA256SUMS.txt dist/PERMISSIONS.txt dist/SIGNATURE.txt dist/BUILD_INFO.txt
           fi

@@ -5,3 +5,14 @@
 /.idea/
 *.iml
 *.apk
+
+# Local signing material and sensitive configuration
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+key.properties
+.env
+.env.*
+!.env.example

@@ -13,7 +13,7 @@ class OneCleanApp extends StatelessWidget {
   const OneCleanApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'oneCleanIA',
+    title: 'Limpiar Metadatos IA',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(
@@ -202,7 +202,7 @@ class _HomeState extends State<Home> {
     final location = await FilePicker.platform.saveFile(
       dialogTitle: 'Guardar una copia',
       fileName:
-          'oneCleanIA-${DateTime.now().millisecondsSinceEpoch}.${i.extension}',
+          'Limpiar-Metadatos-IA-${DateTime.now().millisecondsSinceEpoch}.${i.extension}',
       bytes: bytes,
     );
     if (!mounted) return;
@@ -217,7 +217,7 @@ class _HomeState extends State<Home> {
     final i = info, f = originalFingerprint;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('oneCleanIA'),
+        title: const Text('Limpiar Metadatos IA'),
         actions: [
           IconButton(
             onPressed: busy ? null : clearSession,
@@ -324,7 +324,7 @@ class _HomeState extends State<Home> {
               ),
               FilledButton(
                 onPressed: (busy || i.complex) ? null : process,
-                child: const Text('Retirar huellas IA compatible'),
+                child: const Text('Limpiar Metadatos IA'),
               ),
               OutlinedButton.icon(
                 onPressed: busy || output == null ? null : save,
