@@ -26,7 +26,15 @@ jobs:
           cp -R "$RUNNER_TEMP/onecleania/android" .
           sed -i 's/android:label="onecleania"/android:label="oneCleanIA"/' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
-      - run: flutter analyze
+      - name: Validate quality scripts
+        run: |
+          bash -n tool/quality.sh tool/install_hooks.sh
+          sh -n .githooks/pre-commit
+      - name: Verify Dart formatting (read-only repository)
+        run: |
+          dart format lib test
+          git diff --no-ext-diff --no-color --exit-code -- lib test
+      - run: flutter analyze --fatal-infos
       - run: flutter test --reporter expanded
       - run: flutter build apk --release
       - name: Verify private release APK, permissions and signature
