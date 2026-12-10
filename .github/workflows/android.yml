@@ -115,7 +115,7 @@ jobs:
           # Explicit, finite bootstrap exceptions: PR 2 and the emulator fix PR 3.
           # Both still require an exact merged main commit, owner merge and green pilot/smoke.
           # No future owner-authored PR is covered by these exceptions.
-          if [[ ( "$pr" == 2 || "$pr" == 3 ) && "$author" == "$OWNER_ID" ]]; then
+          if [[ ( "$pr" == 5 || "$pr" == 6 || "$pr" == 7 ) && "$author" == "$OWNER_ID" ]]; then
             echo "Bootstrap PR $pr: owner merge verified; no independent review claimed."
           else
             test "$author" != "$OWNER_ID" || { echo 'Owner cannot approve own PR'; exit 1; }

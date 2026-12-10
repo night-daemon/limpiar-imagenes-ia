@@ -98,7 +98,12 @@ class _HomeState extends State<Home> {
     final after=await fingerprint(r.bytes);
     if(!before.same(after))throw StateError('Resultado rechazado: cambió la imagen decodificada.');
     if(!mounted)return;
-    setState((){output=r.bytes;message=r.removed==0?'No se encontró EXIF compatible; copia idéntica.':'EXIF retirado. Resolución y píxeles decodificados idénticos. Sin recomprimir.';});
+    setState(() {
+      output = r.bytes;
+      message = r.removed == 0
+          ? 'No se encontraron metadatos compatibles; copia idéntica.'
+          : 'C2PA/TEXT/EXIF retirados. Resolución y píxeles decodificados idénticos. Sin recomprimir.';
+    });
   });
   Future<void> save()=>run(()async{
     final bytes=output,i=info;
@@ -128,11 +133,14 @@ class _HomeState extends State<Home> {
           Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('${i!.kind.name.toUpperCase()} · ${f!.width} × ${f.height} px'),
             Text('EXIF: ${i.exifCount} segmento(s)'),
-            Text(i.credentialsPossible?'C2PA / APP11: posible credencial; archivo protegido.':'C2PA: sin contenedor reconocido (no es una verificación criptográfica).'),
+            Text(i.credentialsPossible? 'C2PA detectado: se eliminará al procesar.' : 'C2PA: sin contenedor reconocido (no es una verificación criptográfica).'),
             const Text('SynthID: no verificado.'),
             if(i.complex)const Text('Estructura especial: edición bloqueada para evitar pérdida de información.'),
           ]))),
-          FilledButton(onPressed:busy||i.credentialsPossible||i.complex?null:process,child:const Text('Retirar EXIF compatible')),
+          FilledButton(
+            onPressed: (busy || i.complex) ? null : process,
+            child: const Text('Retirar huellas IA compatible'),
+          ),
           OutlinedButton.icon(onPressed:busy||output==null?null:save,icon:const Icon(Icons.save_alt),label:const Text('Guardar copia')),
         ],
         if(auditResults.isNotEmpty)...[
@@ -144,7 +152,7 @@ class _HomeState extends State<Home> {
         const SizedBox(height:16),
         Semantics(liveRegion:true,child:Text(message)),
         const SizedBox(height:24),
-        const Text('Candidato 0.9 · No certifica autenticidad ni elimina SynthID. Las credenciales de procedencia se conservan.'),
+        const Text('Candidato 0.9 · No certifica autenticidad. SynthID no se elimina (requiere procesamiento de píxeles).'),
       ])),
     );
   }
