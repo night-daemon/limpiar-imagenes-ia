@@ -21,6 +21,7 @@ El código base del PR #6 incluye eliminación de segmentos C2PA/TEXT en privacy
 - [ ] Cuenta de Play Console verificada, titular, correo de soporte y datos reales.
 - [ ] Revisión de alcance, permisos, dependencias, licencias y comportamiento real; no afirmar autenticidad o conservación no comprobadas.
 - [ ] Migrar herramienta de compilación a una versión compatible con target/compile SDK 36 (requisito vigente para apps móviles nuevas y actualizaciones); probar Android 16 y compatibilidad física.
+- [ ] Verificar compatibilidad con páginas de memoria de 16 KB de bibliotecas nativas, alineación del AAB/APK y prueba en dispositivo/emulador de 16 KB.
 - [ ] Firma de producción y carga configuradas por el propietario; producir AAB firmado; pruebas de instalación y actualización N→N+1.
 - [ ] Icono de ficha PNG 512×512, gráfico 1024×500 sin transparencia, al menos dos capturas reales de la versión aprobada.
 - [ ] Política de privacidad pública, accesible por URL y dentro de la app; datos de contacto. Completar Data safety después de auditar la versión y SDK reales; incluso sin recopilación debe completarse.
@@ -39,6 +40,8 @@ No presentar el candidato actual como certificado ni como producto disponible en
 - https://developer.android.com/google/play/app-updates
 - https://developer.android.com/studio/publish/app-signing
 - https://developer.android.com/guide/playcore/in-app-updates
+- https://developer.android.com/guide/practices/page-sizes
+- https://support.google.com/googleplay/android-developer/answer/6112435
 - https://support.google.com/googleplay/android-developer/answer/9866151
 - https://support.google.com/googleplay/android-developer/answer/14151465
 - https://support.google.com/googleplay/android-developer/answer/9859455
