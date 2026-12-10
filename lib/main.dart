@@ -175,19 +175,25 @@ class _HomeState extends State<Home> {
           ),
     );
   }
-  Future<void> process()=>run(()async{
-    final bytes=original, before=originalFingerprint;
-    if(bytes==null || before==null)return;
-    setState((){output=null;message='Verificando fidelidad...';});
-    final r=await compute(removePrivateExif,bytes);
-    final after=await fingerprint(r.bytes);
-    if(!before.same(after))throw StateError('Resultado rechazado: cambió la imagen decodificada.');
-    if(!mounted)return;
+
+  Future<void> process() => run(() async {
+    final bytes = original, before = originalFingerprint;
+    if (bytes == null || before == null) return;
+    setState(() {
+      output = null;
+      message = 'Verificando fidelidad...';
+    });
+    final r = await compute(removePrivateExif, bytes);
+    final after = await fingerprint(r.bytes);
+    if (!before.same(after))
+      throw StateError('Resultado rechazado: cambió la imagen decodificada.');
+    if (!mounted) return;
     setState(() {
       output = r.bytes;
-      message = r.removed == 0
-          ? 'No se encontraron metadatos compatibles; copia idéntica.'
-          : 'C2PA/TEXT/EXIF retirados. Resolución y píxeles decodificados idénticos. Sin recomprimir.';
+      message =
+          r.removed == 0
+              ? 'No se encontraron metadatos compatibles; copia idéntica.'
+              : 'C2PA/TEXT/EXIF retirados. Resolución y píxeles decodificados idénticos. Sin recomprimir.';
     });
   });
   Future<void> save() => run(() async {
@@ -210,45 +216,146 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     final i = info, f = originalFingerprint;
     return Scaffold(
-      appBar:AppBar(title:const Text('oneCleanIA'),actions:[IconButton(onPressed:busy?null:clearSession,tooltip:'Cerrar sesión local',icon:const Icon(Icons.delete_outline))]),
-      body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
-        Text('Máxima fidelidad',style:Theme.of(context).textTheme.headlineMedium),
-        const Text('Procesamiento local · Original intacto'),
-        const SizedBox(height:20),
-        FilledButton.icon(onPressed:busy?null:pick,icon:const Icon(Icons.add_photo_alternate_outlined),label:const Text('Seleccionar fotografía')),
-        OutlinedButton.icon(onPressed:busy?null:auditBatch,icon:const Icon(Icons.fact_check_outlined),label:const Text('Auditar lote (solo lectura)')),
-        if(busy)LinearProgressIndicator(value:auditing&&auditTotal>0?auditDone/auditTotal:null),
-        if(original!=null)...[
-          const SizedBox(height:16),
-          Row(children:[
-            Expanded(child:Column(children:[const Text('Original'),GestureDetector(onTap:()=>preview(original!,'Original'),child:Image.memory(original!,cacheWidth:480,height:160,fit:BoxFit.contain))])),
-            const SizedBox(width:8),
-            Expanded(child:Column(children:[const Text('Resultado'),if(output!=null)GestureDetector(onTap:()=>preview(output!,'Resultado'),child:Image.memory(output!,cacheWidth:480,height:160,fit:BoxFit.contain))else const SizedBox(height:160,child:Center(child:Icon(Icons.image_outlined,size:36)))]))
-          ]),
-          Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('${i!.kind.name.toUpperCase()} · ${f!.width} × ${f.height} px'),
-            Text('EXIF: ${i.exifCount} segmento(s)'),
-            Text(i.credentialsPossible? 'C2PA detectado: se eliminará al procesar.' : 'C2PA: sin contenedor reconocido (no es una verificación criptográfica).'),
-            const Text('SynthID: no verificado.'),
-            if(i.complex)const Text('Estructura especial: edición bloqueada para evitar pérdida de información.'),
-          ]))),
-          FilledButton(
-            onPressed: (busy || i.complex) ? null : process,
-            child: const Text('Retirar huellas IA compatible'),
+      appBar: AppBar(
+        title: const Text('oneCleanIA'),
+        actions: [
+          IconButton(
+            onPressed: busy ? null : clearSession,
+            tooltip: 'Cerrar sesión local',
+            icon: const Icon(Icons.delete_outline),
           ),
-          OutlinedButton.icon(onPressed:busy||output==null?null:save,icon:const Icon(Icons.save_alt),label:const Text('Guardar copia')),
         ],
-        if(auditResults.isNotEmpty)...[
-          const SizedBox(height:16),
-          Text('Auditoría: $auditDone/$auditTotal',style:Theme.of(context).textTheme.titleMedium),
-          for(final line in auditResults) Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Text(line)),
-          const Text('No se han modificado archivos. La ausencia de un contenedor reconocido no prueba autenticidad.'),
-        ],
-        const SizedBox(height:16),
-        Semantics(liveRegion:true,child:Text(message)),
-        const SizedBox(height:24),
-        const Text('Candidato 0.9 · No certifica autenticidad. SynthID no se elimina (requiere procesamiento de píxeles).'),
-      ])),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text(
+              'Máxima fidelidad',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const Text('Procesamiento local · Original intacto'),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: busy ? null : pick,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: const Text('Seleccionar fotografía'),
+            ),
+            OutlinedButton.icon(
+              onPressed: busy ? null : auditBatch,
+              icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('Auditar lote (solo lectura)'),
+            ),
+            if (busy)
+              LinearProgressIndicator(
+                value:
+                    auditing && auditTotal > 0 ? auditDone / auditTotal : null,
+              ),
+            if (original != null) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        const Text('Original'),
+                        GestureDetector(
+                          onTap: () => preview(original!, 'Original'),
+                          child: Image.memory(
+                            original!,
+                            cacheWidth: 480,
+                            height: 160,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        const Text('Resultado'),
+                        if (output != null)
+                          GestureDetector(
+                            onTap: () => preview(output!, 'Resultado'),
+                            child: Image.memory(
+                              output!,
+                              cacheWidth: 480,
+                              height: 160,
+                              fit: BoxFit.contain,
+                            ),
+                          )
+                        else
+                          const SizedBox(
+                            height: 160,
+                            child: Center(
+                              child: Icon(Icons.image_outlined, size: 36),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${i!.kind.name.toUpperCase()} · ${f!.width} × ${f.height} px',
+                      ),
+                      Text('EXIF: ${i.exifCount} segmento(s)'),
+                      Text(
+                        i.credentialsPossible
+                            ? 'C2PA detectado: se eliminará al procesar.'
+                            : 'C2PA: sin contenedor reconocido (no es una verificación criptográfica).',
+                      ),
+                      const Text('SynthID: no verificado.'),
+                      if (i.complex)
+                        const Text(
+                          'Estructura especial: edición bloqueada para evitar pérdida de información.',
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              FilledButton(
+                onPressed: (busy || i.complex) ? null : process,
+                child: const Text('Retirar huellas IA compatible'),
+              ),
+              OutlinedButton.icon(
+                onPressed: busy || output == null ? null : save,
+                icon: const Icon(Icons.save_alt),
+                label: const Text('Guardar copia'),
+              ),
+            ],
+            if (auditResults.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text(
+                'Auditoría: $auditDone/$auditTotal',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              for (final line in auditResults)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(line),
+                ),
+              const Text(
+                'No se han modificado archivos. La ausencia de un contenedor reconocido no prueba autenticidad.',
+              ),
+            ],
+            const SizedBox(height: 16),
+            Semantics(liveRegion: true, child: Text(message)),
+            const SizedBox(height: 24),
+            const Text(
+              'Candidato 0.9 · No certifica autenticidad. SynthID no se elimina (requiere procesamiento de píxeles).',
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

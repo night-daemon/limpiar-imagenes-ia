@@ -96,10 +96,13 @@ Inspection _jpeg(Uint8List b) {
     if (m == 235) {
       possible = true;
       // Solo marcar como C2PA si contiene la firma JUMBF/C2PA
-      final isC2pa = starts(b, data, [0x6A,0x75,0x6D,0x62]) || // 'jumb'
-                    starts(b, data, [0x63,0x32,0x70,0x61]);  // 'c2pa'
-      if (isC2pa) segments.add(Segment(start,end,data,end-data,'C2PA'));
-      else complex = true; // APP11 desconocido: no tocar
+      final isC2pa =
+          starts(b, data, [0x6A, 0x75, 0x6D, 0x62]) || // 'jumb'
+          starts(b, data, [0x63, 0x32, 0x70, 0x61]); // 'c2pa'
+      if (isC2pa)
+        segments.add(Segment(start, end, data, end - data, 'C2PA'));
+      else
+        complex = true; // APP11 desconocido: no tocar
     }
     // MPF / HDR gain maps can depend on offsets into the file.
     if (m == 226 && starts(b, data, [77, 80, 70, 0])) complex = true;
@@ -144,14 +147,18 @@ Inspection _png(Uint8List b) {
       if (type != 'IHDR' || len != 13) invalid();
       sawHeader = true;
     }
-    if (type=='IDAT') sawData=true;
-    if (type=='caBX') { possible=true; segments.add(Segment(p,end,data,len,'C2PA')); }
-    if (type=='iTXt' || type=='zTXt' || type=='tEXt') segments.add(Segment(p,end,data,len,'TEXT'));
-    if (type=='acTL' || type=='fcTL' || type=='fdAT') complex=true;
-    if (type=='eXIf') segments.add(Segment(p,end,data,len,'EXIF'));
-    if (type=='IEND') {
-      if (len!=0 || !sawData || end!=b.length) invalid();
-      return Inspection(ImageKind.png,segments,possible,complex);
+    if (type == 'IDAT') sawData = true;
+    if (type == 'caBX') {
+      possible = true;
+      segments.add(Segment(p, end, data, len, 'C2PA'));
+    }
+    if (type == 'iTXt' || type == 'zTXt' || type == 'tEXt')
+      segments.add(Segment(p, end, data, len, 'TEXT'));
+    if (type == 'acTL' || type == 'fcTL' || type == 'fdAT') complex = true;
+    if (type == 'eXIf') segments.add(Segment(p, end, data, len, 'EXIF'));
+    if (type == 'IEND') {
+      if (len != 0 || !sawData || end != b.length) invalid();
+      return Inspection(ImageKind.png, segments, possible, complex);
     }
     p = end;
   }
@@ -159,20 +166,26 @@ Inspection _png(Uint8List b) {
 }
 
 Inspection _webp(Uint8List b) {
-  if (u32(b,4,Endian.little)+8 != b.length) invalid();
-  final segments=<Segment>[];
-  var p=12, possible=false, complex=false, sawImage=false;
-  while (p+8 <= b.length) {
-    final type=ascii(b,p,4), len=u32(b,p+4,Endian.little), data=p+8;
-    if (len>b.length-data) invalid();
-    final end=data+len+(len&1);
-    if (end>b.length) invalid();
-    if (type=='C2PA') { possible=true; segments.add(Segment(p,end,data,len,'C2PA')); }
-    if (type=='XMP ' || type=='ANIM' || type=='ANMF') complex=true;
-    if (type=='VP8 ' || type=='VP8L') sawImage=true;
-    if (type=='EXIF') {
-      final skip=starts(b,data,[69,120,105,102,0,0]) && len>=6 ? 6 : 0;
-      segments.add(Segment(p,end,data+skip,len-skip,'EXIF'));
+  if (u32(b, 4, Endian.little) + 8 != b.length) invalid();
+  final segments = <Segment>[];
+  var p = 12, possible = false, complex = false, sawImage = false;
+  while (p + 8 <= b.length) {
+    final type = ascii(b, p, 4),
+        len = u32(b, p + 4, Endian.little),
+        data = p + 8;
+    if (len > b.length - data) invalid();
+    final end = data + len + (len & 1);
+    if (end > b.length) invalid();
+    if (type == 'C2PA') {
+      possible = true;
+      segments.add(Segment(p, end, data, len, 'C2PA'));
+    }
+    if (type == 'XMP ' || type == 'ANIM' || type == 'ANMF') complex = true;
+    if (type == 'VP8 ' || type == 'VP8L') sawImage = true;
+    if (type == 'EXIF') {
+      final skip =
+          starts(b, data, [69, 120, 105, 102, 0, 0]) && len >= 6 ? 6 : 0;
+      segments.add(Segment(p, end, data + skip, len - skip, 'EXIF'));
     }
     if (type == 'VP8X') {
       if (len != 10) invalid();

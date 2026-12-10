@@ -68,25 +68,50 @@ void main() {
     'sin EXIF se conserva exactamente',
     () => expect(removePrivateExif(jpeg()).bytes, jpeg()),
   );
-  test(
-    'orientación especial se bloquea',
-    () =>
-        expect(() => removePrivateExif(jpeg(orientation: 6)), throwsStateError),
-  );
-  test(
-    'APP11 no se altera',
-    () => expect(
-      () => removePrivateExif(jpeg(app11: true, orientation: 1)),
-      throwsStateError,
-    ),
-  );
-  test(
-    'XMP ambiguo no se altera',
-    () => expect(
-      () => removePrivateExif(jpeg(xmp: true, orientation: 1)),
-      throwsStateError,
-    ),
-  );
+  test('orientación especial se conserva intacta', () {
+    final original = jpeg(orientation: 6);
+    final before = Uint8List.fromList(original);
+
+    final result = removePrivateExif(original);
+
+    expect(result.removed, 0);
+    expect(result.bytes, orderedEquals(before));
+    expect(original, orderedEquals(before));
+  });
+  test('APP11 desconocido se conserva, EXIF se retira', () {
+    final original = jpeg(app11: true, orientation: 1);
+    final before = Uint8List.fromList(original);
+
+    final result = removePrivateExif(original);
+
+    // El EXIF se retira (1 segmento), el APP11 desconocido se conserva
+    expect(result.removed, 1);
+    expect(result.bytes, isNot(orderedEquals(before)));
+    // El APP11 sigue en el resultado: verifica que el byte 0xFF 0xEB está presente
+    expect(
+      _containsBytes(result.bytes, [0xFF, 0xEB, 0x00, 0x04, 0x4A, 0x50]),
+      isTrue,
+    );
+    // El EXIF ya no está
+    expect(inspect(result.bytes).exifCount, 0);
+    // El original no se modifica
+    expect(original, orderedEquals(before));
+  });
+  test('XMP ambiguo se conserva, EXIF se retira', () {
+    final original = jpeg(xmp: true, orientation: 1);
+    final before = Uint8List.fromList(original);
+
+    final result = removePrivateExif(original);
+
+    expect(result.removed, 1);
+    expect(inspect(result.bytes).exifCount, 0);
+    // El XMP sigue: busca la secuencia 0xFF 0xE1 0x00 0x04 0x58 0x4D ('XM')
+    expect(
+      _containsBytes(result.bytes, [0xFF, 0xE1, 0x00, 0x04, 0x58, 0x4D]),
+      isTrue,
+    );
+    expect(original, orderedEquals(before));
+  });
   test(
     'JPEG truncado se rechaza',
     () => expect(
@@ -112,4 +137,19 @@ void main() {
       0xcbf43926,
     ),
   );
+}
+
+bool _containsBytes(Uint8List b, List<int> pattern) {
+  if (pattern.isEmpty || pattern.length > b.length) return false;
+  for (var i = 0; i <= b.length - pattern.length; i++) {
+    var match = true;
+    for (var j = 0; j < pattern.length; j++) {
+      if (b[i + j] != pattern[j]) {
+        match = false;
+        break;
+      }
+    }
+    if (match) return true;
+  }
+  return false;
 }

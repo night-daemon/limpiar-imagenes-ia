@@ -47,9 +47,9 @@ PrivacyResult removePrivateExif(Uint8List source) {
     }
   }
   if (toRemove.isEmpty) return PrivacyResult(Uint8List.fromList(source), 0);
-  
-  toRemove.sort((a,b) => a.start.compareTo(b.start));
-  final out = BytesBuilder(copy:false);
+
+  toRemove.sort((a, b) => a.start.compareTo(b.start));
+  final out = BytesBuilder(copy: false);
   var cursor = 0;
   for (final s in toRemove) {
     if (s.start < cursor) continue;
@@ -58,10 +58,10 @@ PrivacyResult removePrivateExif(Uint8List source) {
   }
   out.add(source.sublist(cursor));
   final result = out.takeBytes();
-  
+
   // WebP necesita reparar el tamaño RIFF (código original conservado)
   if (info.kind == ImageKind.webp) {
-  ByteData.sublistView(result).setUint32(4, result.length - 8, Endian.little);
+    ByteData.sublistView(result).setUint32(4, result.length - 8, Endian.little);
     var p = 12;
     while (p + 8 <= result.length) {
       final n = u32(result, p + 4, Endian.little);
@@ -69,11 +69,12 @@ PrivacyResult removePrivateExif(Uint8List source) {
       p += 8 + n + (n & 1);
     }
   }
-  
+
   // Verificación
   final after = inspect(result);
-  if (after.kind != info.kind || after.segments.any((s) => s.kind == 'C2PA' || s.kind == 'TEXT')) {
-  throw StateError('Falló la verificación de eliminación de C2PA/TEXT');
-}
+  if (after.kind != info.kind ||
+      after.segments.any((s) => s.kind == 'C2PA' || s.kind == 'TEXT')) {
+    throw StateError('Falló la verificación de eliminación de C2PA/TEXT');
+  }
   return PrivacyResult(result, toRemove.length);
 }
