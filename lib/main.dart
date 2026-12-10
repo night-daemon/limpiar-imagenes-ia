@@ -13,7 +13,7 @@ class OneCleanApp extends StatelessWidget {
   const OneCleanApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'oneCleanIA',
+    title: 'Limpiar Imágenes IA',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(
@@ -217,7 +217,7 @@ class _HomeState extends State<Home> {
     final i = info, f = originalFingerprint;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('oneCleanIA'),
+        title: const Text('Limpiar Imágenes IA'),
         actions: [
           IconButton(
             onPressed: busy ? null : clearSession,

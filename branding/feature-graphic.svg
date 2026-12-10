@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#075950"/>
+  <circle cx="914" cy="90" r="240" fill="#087F73"/>
+  <circle cx="20" cy="520" r="230" fill="#087F73"/>
+  <g transform="translate(697 122) scale(2.35)">
+    <rect width="108" height="108" rx="18" fill="#087F73"/>
+    <path d="M34 32H74Q79 32 79 37V71Q79 76 74 76H34Q29 76 29 71V37Q29 32 34 32Z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M34 66L46 52L55 61L62 53L74 66Z" fill="#fff"/>
+    <circle cx="68" cy="44" r="4" fill="#C8F27D"/>
+  </g>
+  <text x="78" y="192" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" fill="#fff">Limpiar</text>
+  <text x="78" y="257" font-family="DejaVu Sans, sans-serif" font-size="52" font-weight="700" fill="#fff">Imágenes IA</text>
+  <text x="80" y="320" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#E3F5E8">Fotografía · Código abierto</text>
+</svg>
