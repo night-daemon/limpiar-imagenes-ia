@@ -39,9 +39,10 @@ class LocalProvenanceInspector {
     final source = _knownImages[hash];
     return LocalProvenanceResult(
       fingerprint: hash,
-      status: source == null
-          ? ProvenanceStatus.unknown
-          : ProvenanceStatus.registered,
+      status:
+          source == null
+              ? ProvenanceStatus.unknown
+              : ProvenanceStatus.registered,
       source: source,
     );
   }

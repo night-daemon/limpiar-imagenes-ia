@@ -6,12 +6,23 @@ class AuditEntry {
   final int exifSegments;
   final bool possibleCredentials;
   final bool specialStructure;
-  const AuditEntry(this.format, this.exifSegments, this.possibleCredentials, this.specialStructure);
+  const AuditEntry(
+    this.format,
+    this.exifSegments,
+    this.possibleCredentials,
+    this.specialStructure,
+  );
   factory AuditEntry.fromBytes(Uint8List bytes) {
     final info = inspect(bytes);
-    return AuditEntry(info.kind.name.toUpperCase(), info.exifCount, info.credentialsPossible, info.complex);
+    return AuditEntry(
+      info.kind.name.toUpperCase(),
+      info.exifCount,
+      info.credentialsPossible,
+      info.complex,
+    );
   }
-  String get summary => '$format · EXIF: $exifSegments · '
+  String get summary =>
+      '$format · EXIF: $exifSegments · '
       '${possibleCredentials ? "Posible credencial" : "Sin contenedor reconocido"}'
       '${specialStructure ? " · Estructura especial" : ""}';
 }
