@@ -1,6 +1,6 @@
 # Preparación de Limpiar Metadatos IA para Google Play
 
-Estado: propuesta técnica, no autorización de publicación. Fecha: 2026-12-09.
+Estado: ARCHIVADO como referencia histórica; por decisión expresa del titular no se publicará en Google Play ni se incurre en gastos de registro. La lista de tienda no constituye un backlog activo. Véase [ADR 0001](ADR/0001-COSTO-CERO.md). Los riesgos de procedencia descritos abajo siguen vigentes independientemente del canal.
 
 ## Identidad
 - Marca y nombre visible: Limpiar Metadatos IA (20 caracteres).

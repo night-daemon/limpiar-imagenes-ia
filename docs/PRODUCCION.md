@@ -15,5 +15,8 @@ Prueba física y mediciones de rendimiento se difieren; las pruebas sintéticas 
 ## Alcance
 JPEG, PNG y WebP estáticos compatibles. HEIC/HEIF, HDR y animación fuera de alcance. SynthID excluido (no se elimina). C2PA: se elimina el contenedor (APP11 con firma jumb/c2pa, caBX, chunk C2PA) y los chunks de texto PNG; no se sustituye ni se valida criptográficamente. No certifica autenticidad.
 
-## Evolución a distribución pública
+## Evolución a distribución pública (propuesta anterior, sustituida por ADR 0001)
 El cambio de marca mantiene el applicationId. El candidato incorpora un versionCode derivado de la ejecución CI y BUILD_INFO.txt. La firma de prueba permanece solo para candidatos. La migración a firma estable, AAB, API objetivo y actualizaciones por tienda se gestiona según [GOOGLE_PLAY.md](GOOGLE_PLAY.md), con revisión de procedencia obligatoria antes de distribución pública.
+
+## Decisión vigente: costo cero
+La publicación en Google Play y el AAB para tienda quedan fuera del alcance actual. Se mantienen los controles CI y la firma de prueba; la firma permanente y la entrega de nuevas versiones no están habilitadas por esta decisión. La revisión del comportamiento de procedencia y la validación de actualizaciones siguen pendientes. Los Releases de este repositorio público son accesibles públicamente. Véase [ADR 0001](ADR/0001-COSTO-CERO.md).

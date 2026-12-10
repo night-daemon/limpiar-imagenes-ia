@@ -2,9 +2,12 @@
 Aplicación de privacidad fotográfica de máxima fidelidad. Android primero, núcleo Dart reutilizable.
 
 ## Candidato v0.9
-Selección de JPEG, PNG o WebP; inspección local; retiro conservador de EXIF en archivos simples; comparación y exportación de copia tras igualdad exacta de dimensiones y píxeles decodificados. Se conservan perfiles ICC y datos visuales; no se recomprime. No se modifica el original. El candidato actual es experimental: el motor incorporado en el PR #6 también retira segmentos C2PA y texto PNG. La conservación de procedencia y estructuras especiales requiere revisión antes de una distribución pública. No certifica autenticidad ni verifica SynthID. Consultar el bloqueo de publicación en [Preparación para Google Play](docs/GOOGLE_PLAY.md).
+Selección de JPEG, PNG o WebP; inspección local; retiro conservador de EXIF en archivos simples; comparación y exportación de copia tras igualdad exacta de dimensiones y píxeles decodificados. Se conservan perfiles ICC y datos visuales; no se recomprime. No se modifica el original. El candidato actual es experimental: el motor incorporado en el PR #6 también retira segmentos C2PA y texto PNG. La conservación de procedencia y estructuras especiales requiere revisión antes de una distribución pública. No certifica autenticidad ni verifica SynthID. Consultar el bloqueo de publicación en [Decisiones de distribución y seguridad](docs/ADR/0001-COSTO-CERO.md).
 
 Auditoría de hasta 20 imágenes en modo solo lectura, vista ampliable y cierre de sesión local. No se promete borrado seguro de cachés del sistema.
+
+## Estrategia de distribución
+Por decisión del titular, el proyecto utiliza herramientas gratuitas y no realizará publicación en Google Play. No se autoriza un gasto sin nueva decisión expresa. La disponibilidad de candidatos históricos en un repositorio público no implica distribución privada ni certificación para producción. Véase [política de seguridad](SECURITY.md).
 
 ## APK
 [Android CI](https://github.com/night-daemon/limpiar-imagenes-ia/actions/workflows/android.yml): abrir una ejecución exitosa y descargar el artefacto **oneCleanIA-private** (nueva CI). Descomprimir e instalar app-release.apk en Android. Comparar SHA256SUMS.txt antes de instalar. Modo release con firma automática de prueba, no firma comercial. BUILD_INFO.txt identifica el commit y el versionCode de candidatos generados con la nueva CI. Los candidatos anteriores siguen disponibles como APK debug.
