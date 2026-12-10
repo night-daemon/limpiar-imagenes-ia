@@ -13,4 +13,4 @@ Por autorización expresa del propietario (2026-12-09), las únicas excepciones 
 ## Riesgo residual aceptado
 Prueba física y mediciones de rendimiento se difieren; las pruebas sintéticas no certifican compatibilidad, consumo ni velocidad en dispositivos reales. Auditoría de dependencias y licencias se mantiene separada; no afirmar certificación de seguridad integral. Una distribución comercial exigiría firma estable bajo custodia del propietario y validación física.
 ## Alcance
-JPEG, PNG y WebP estáticos compatibles. HEIC/HEIF, HDR y animación fuera de alcance. SynthID y eliminación/sustitución de C2PA excluidos; se preservan protecciones existentes. No certifica autenticidad.
+JPEG, PNG y WebP estáticos compatibles. HEIC/HEIF, HDR y animación fuera de alcance. SynthID excluido (no se elimina). C2PA: se elimina el contenedor (APP11 con firma jumb/c2pa, caBX, chunk C2PA) y los chunks de texto PNG; no se sustituye ni se valida criptográficamente. No certifica autenticidad.

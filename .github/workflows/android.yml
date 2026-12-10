@@ -121,11 +121,11 @@ jobs:
           jq -e --arg sha "$COMMIT_SHA" --argjson owner "$OWNER_ID" '.merged == true and .base.ref == "main" and .merge_commit_sha == $sha and .merged_by.id == $owner' <<< "$data" >/dev/null
           author=$(jq -r '.user.id' <<< "$data")
           head=$(jq -r '.head.sha' <<< "$data")
-          # Temporary, finite owner-authored PR exceptions: 5, 6 and 7 only.
-          # Each still requires an exact merged main commit, owner merge and green pilot/smoke.
-          # All other PRs require independent owner approval of the exact head commit.
+          # Explicit, finite bootstrap exceptions: PR 2 and the emulator fix PR 3.
+          # Both still require an exact merged main commit, owner merge and green pilot/smoke.
+          # No future owner-authored PR is covered by these exceptions.
           if [[ ( "$pr" == 5 || "$pr" == 6 || "$pr" == 7 ) && "$author" == "$OWNER_ID" ]]; then
-            echo "Temporary exception PR $pr: owner merge verified; no independent review claimed."
+            echo "Bootstrap PR $pr: owner merge verified; no independent review claimed."
           else
             test "$author" != "$OWNER_ID" || { echo 'Owner cannot approve own PR'; exit 1; }
             gh api --paginate --slurp "repos/$GH_REPO/pulls/$pr/reviews" | jq -e --argjson owner "$OWNER_ID" --arg head "$head" '

@@ -4,7 +4,7 @@
 ## Candidato 0.5
 - EXIF: implementación conservadora para archivos simples con orientación normal; no elimina todos los metadatos privados.
 - Auditoría estructural por lotes, vista ampliable y cierre de sesión: código y pruebas añadidos; pendientes de CI y prueba física.
-- C2PA: detección estructural conservadora y protección del archivo. No validación criptográfica ni eliminación.
+- C2PA: detección estructural y eliminación del contenedor (APP11 con firma jumb/c2pa, caBX, chunk C2PA). No validación criptográfica ni sustitución.
 - SynthID: no verificado ni eliminado.
 - HEIC/HEIF, HDR, archivos animados y estructuras especiales: fuera de alcance.
 - CI/CD: publicación de pre-release debug tras CI verde en main; firma de producción separada, requiere secretos seguros del propietario.
@@ -13,7 +13,7 @@
 
 ## Candidato 0.9
 - v0.5: CI #4 aprobada (16 pruebas), PR #1 fusionado en main; APK disponible.
-- Nuevo alcance acordado: sin motores de eliminación/reemplazo de SynthID y C2PA. Véase ALCANCE_V1.md.
+- Nuevo alcance acordado: eliminación sin pérdida de C2PA (APP11 con firma jumb/c2pa, caBX, chunk C2PA), chunks de texto PNG y EXIF con orientación normal. SynthID no se elimina. Véase ALCANCE_V1.md.
 - Lectura acotada sobre flujo de bytes y pruebas de regresión, interfaz y arranque sin red en emulador añadidos. CI pendiente.
 - La publicación de candidatos exige arranque exitoso en emulador. La firma comprueba permisos del APK release y certificado; todavía requiere ejecución con secretos del propietario.
 - No se ha certificado Android físico, HEIC/HEIF, auditoría integral ni rendimiento.

@@ -192,8 +192,8 @@ class _HomeState extends State<Home> {
       output = r.bytes;
       message =
           r.removed == 0
-              ? 'No se encontró EXIF compatible; copia idéntica.'
-              : 'EXIF retirado. Resolución y píxeles decodificados idénticos. Sin recomprimir.';
+              ? 'No se encontraron metadatos compatibles; copia idéntica.'
+              : 'C2PA/TEXT/EXIF retirados. Resolución y píxeles decodificados idénticos. Sin recomprimir.';
     });
   });
   Future<void> save() => run(() async {
@@ -310,7 +310,7 @@ class _HomeState extends State<Home> {
                       Text('EXIF: ${i.exifCount} segmento(s)'),
                       Text(
                         i.credentialsPossible
-                            ? 'C2PA / APP11: posible credencial; archivo protegido.'
+                            ? 'C2PA detectado: se eliminará al procesar.'
                             : 'C2PA: sin contenedor reconocido (no es una verificación criptográfica).',
                       ),
                       const Text('SynthID: no verificado.'),
@@ -323,9 +323,8 @@ class _HomeState extends State<Home> {
                 ),
               ),
               FilledButton(
-                onPressed:
-                    busy || i.credentialsPossible || i.complex ? null : process,
-                child: const Text('Retirar EXIF compatible'),
+                onPressed: (busy || i.complex) ? null : process,
+                child: const Text('Retirar huellas IA compatible'),
               ),
               OutlinedButton.icon(
                 onPressed: busy || output == null ? null : save,
@@ -352,7 +351,7 @@ class _HomeState extends State<Home> {
             Semantics(liveRegion: true, child: Text(message)),
             const SizedBox(height: 24),
             const Text(
-              'Candidato 0.9 · No certifica autenticidad ni elimina SynthID. Las credenciales de procedencia se conservan.',
+              'Candidato 0.9 · No certifica autenticidad. SynthID no se elimina (requiere procesamiento de píxeles).',
             ),
           ],
         ),

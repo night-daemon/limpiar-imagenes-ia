@@ -93,7 +93,17 @@ Inspection _jpeg(Uint8List b) {
         end - data >= 6) {
       segments.add(Segment(start, end, data + 6, end - data - 6, 'EXIF'));
     }
-    if (m == 235) possible = true;
+    if (m == 235) {
+      possible = true;
+      // Solo marcar como C2PA si contiene la firma JUMBF/C2PA
+      final isC2pa =
+          starts(b, data, [0x6A, 0x75, 0x6D, 0x62]) || // 'jumb'
+          starts(b, data, [0x63, 0x32, 0x70, 0x61]); // 'c2pa'
+      if (isC2pa)
+        segments.add(Segment(start, end, data, end - data, 'C2PA'));
+      else
+        complex = true; // APP11 desconocido: no tocar
+    }
     // MPF / HDR gain maps can depend on offsets into the file.
     if (m == 226 && starts(b, data, [77, 80, 70, 0])) complex = true;
     if (m == 225 &&
@@ -138,14 +148,13 @@ Inspection _png(Uint8List b) {
       sawHeader = true;
     }
     if (type == 'IDAT') sawData = true;
-    if (type == 'caBX') possible = true;
-    if (type == 'acTL' ||
-        type == 'fcTL' ||
-        type == 'fdAT' ||
-        type == 'iTXt' ||
-        type == 'zTXt' ||
-        type == 'tEXt')
-      complex = true;
+    if (type == 'caBX') {
+      possible = true;
+      segments.add(Segment(p, end, data, len, 'C2PA'));
+    }
+    if (type == 'iTXt' || type == 'zTXt' || type == 'tEXt')
+      segments.add(Segment(p, end, data, len, 'TEXT'));
+    if (type == 'acTL' || type == 'fcTL' || type == 'fdAT') complex = true;
     if (type == 'eXIf') segments.add(Segment(p, end, data, len, 'EXIF'));
     if (type == 'IEND') {
       if (len != 0 || !sawData || end != b.length) invalid();
@@ -167,7 +176,10 @@ Inspection _webp(Uint8List b) {
     if (len > b.length - data) invalid();
     final end = data + len + (len & 1);
     if (end > b.length) invalid();
-    if (type == 'C2PA') possible = true;
+    if (type == 'C2PA') {
+      possible = true;
+      segments.add(Segment(p, end, data, len, 'C2PA'));
+    }
     if (type == 'XMP ' || type == 'ANIM' || type == 'ANMF') complex = true;
     if (type == 'VP8 ' || type == 'VP8L') sawImage = true;
     if (type == 'EXIF') {

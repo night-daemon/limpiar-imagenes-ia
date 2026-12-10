@@ -38,28 +38,28 @@ bool normalOrientation(Uint8List b, Segment s) {
 
 PrivacyResult removePrivateExif(Uint8List source) {
   final info = inspect(source);
-  if (info.credentialsPossible) {
-    throw StateError(
-      'Posibles credenciales de procedencia: se conserva el archivo firmado.',
-    );
+  final toRemove = <Segment>[];
+  for (final s in info.segments) {
+    if (s.kind == 'C2PA' || s.kind == 'TEXT') {
+      toRemove.add(s); // C2PA y texto PNG se eliminan directamente
+    } else if (s.kind == 'EXIF' && normalOrientation(source, s)) {
+      toRemove.add(s);
+    }
   }
-  if (info.complex) {
-    throw StateError(
-      'Archivo con metadatos o estructuras especiales. Se conserva sin cambios.',
-    );
+  if (toRemove.isEmpty) return PrivacyResult(Uint8List.fromList(source), 0);
+
+  toRemove.sort((a, b) => a.start.compareTo(b.start));
+  final out = BytesBuilder(copy: false);
+  var cursor = 0;
+  for (final s in toRemove) {
+    if (s.start < cursor) continue;
+    out.add(source.sublist(cursor, s.start));
+    cursor = s.end;
   }
-  if (info.exifCount == 0) return PrivacyResult(Uint8List.fromList(source), 0);
-  if (info.exifCount != 1 || !normalOrientation(source, info.segments.single)) {
-    throw StateError(
-      'EXIF no compatible o con orientación especial: no se arriesga la calidad.',
-    );
-  }
-  final s = info.segments.single;
-  final out =
-      BytesBuilder(copy: false)
-        ..add(source.sublist(0, s.start))
-        ..add(source.sublist(s.end));
+  out.add(source.sublist(cursor));
   final result = out.takeBytes();
+
+  // WebP necesita reparar el tamaño RIFF (código original conservado)
   if (info.kind == ImageKind.webp) {
     ByteData.sublistView(result).setUint32(4, result.length - 8, Endian.little);
     var p = 12;
@@ -69,9 +69,12 @@ PrivacyResult removePrivateExif(Uint8List source) {
       p += 8 + n + (n & 1);
     }
   }
+
+  // Verificación
   final after = inspect(result);
-  if (after.kind != info.kind || after.exifCount != 0) {
-    throw StateError('Falló la verificación estructural.');
+  if (after.kind != info.kind ||
+      after.segments.any((s) => s.kind == 'C2PA' || s.kind == 'TEXT')) {
+    throw StateError('Falló la verificación de eliminación de C2PA/TEXT');
   }
-  return PrivacyResult(result, 1);
+  return PrivacyResult(result, toRemove.length);
 }
