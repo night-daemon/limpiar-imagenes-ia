@@ -4,30 +4,33 @@ import 'container.dart';
 class PrivacyResult {
   final Uint8List bytes;
   final int removed;
-  const PrivacyResult(this.bytes,this.removed);
+  const PrivacyResult(this.bytes, this.removed);
 }
 
 // Only remove EXIF when the primary TIFF directory is interpretable and
 // orientation is absent or normal. Never change a signed or complex asset.
 bool normalOrientation(Uint8List b, Segment s) {
-  final d=s.data, end=d+s.size;
-  if (s.size<8) return false;
-  final little=starts(b,d,[73,73]), big=starts(b,d,[77,77]);
+  final d = s.data, end = d + s.size;
+  if (s.size < 8) return false;
+  final little = starts(b, d, [73, 73]), big = starts(b, d, [77, 77]);
   if (!little && !big) return false;
-  final e=little?Endian.little:Endian.big;
-  final view=ByteData.sublistView(b,d,end);
-  if (view.getUint16(2,e)!=42) return false;
-  final off=view.getUint32(4,e);
-  if (off<8 || off+2>s.size) return false;
-  final n=view.getUint16(off,e);
-  if (off+2+n*12+4>s.size) return false;
-  var found=false;
-  for(var i=0;i<n;i++) {
-    final p=off+2+12*i;
-    if(view.getUint16(p,e)==274) {
-      if(found || view.getUint16(p+2,e)!=3 || view.getUint32(p+4,e)!=1 ||
-          view.getUint16(p+8,e)!=1) return false;
-      found=true;
+  final e = little ? Endian.little : Endian.big;
+  final view = ByteData.sublistView(b, d, end);
+  if (view.getUint16(2, e) != 42) return false;
+  final off = view.getUint32(4, e);
+  if (off < 8 || off + 2 > s.size) return false;
+  final n = view.getUint16(off, e);
+  if (off + 2 + n * 12 + 4 > s.size) return false;
+  var found = false;
+  for (var i = 0; i < n; i++) {
+    final p = off + 2 + 12 * i;
+    if (view.getUint16(p, e) == 274) {
+      if (found ||
+          view.getUint16(p + 2, e) != 3 ||
+          view.getUint32(p + 4, e) != 1 ||
+          view.getUint16(p + 8, e) != 1)
+        return false;
+      found = true;
     }
   }
   return true;

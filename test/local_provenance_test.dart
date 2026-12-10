@@ -10,8 +10,10 @@ void main() {
   setUp(() => registry = LocalProvenanceInspector());
 
   test('SHA-256 known answer', () {
-    expect(registry.fingerprint(bytes('abc')),
-        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(
+      registry.fingerprint(bytes('abc')),
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
   });
 
   test('unknown is not a negative watermark result', () {
@@ -49,9 +51,15 @@ void main() {
   });
 
   test('invalid registrations are rejected', () {
-    expect(() => registry.register(Uint8List(0), 'Source'), throwsArgumentError);
+    expect(
+      () => registry.register(Uint8List(0), 'Source'),
+      throwsArgumentError,
+    );
     expect(() => registry.register(bytes('image'), ' '), throwsArgumentError);
-    expect(() => registry.register(bytes('image'), List.filled(121, 'x').join()), throwsArgumentError);
+    expect(
+      () => registry.register(bytes('image'), List.filled(121, 'x').join()),
+      throwsArgumentError,
+    );
     expect(registry.count, 0);
   });
 
@@ -67,7 +75,9 @@ void main() {
 
   test('records do not persist across instances', () {
     registry.register(bytes('image'), 'Source');
-    expect(LocalProvenanceInspector().inspect(bytes('image')).status,
-        ProvenanceStatus.unknown);
+    expect(
+      LocalProvenanceInspector().inspect(bytes('image')).status,
+      ProvenanceStatus.unknown,
+    );
   });
 }
