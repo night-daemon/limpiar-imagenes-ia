@@ -21,6 +21,9 @@ Las compilaciones de PR integrados por el propietario y aprobadas por CI pueden 
 
 Nombre comercial: **Limpiar Metadatos IA**. Se conservan los identificadores técnicos del proyecto (`onecleania`, `com.onecleania.onecleania`) y el nombre del artefacto CI `oneCleanIA-private` por compatibilidad.
 
+## Colabora con el proyecto
+Si quieres aportar ideas, documentación, pruebas o código, consulta la [guía de primeros pasos](docs/PRIMEROS_PASOS.md) y las [tareas abiertas](https://github.com/night-daemon/limpiar-metadatos-ia/issues). La participación es voluntaria y no requiere permisos administrativos. El proyecto es experimental; las garantías de procedencia y distribución siguen pendientes.
+
 ## Desarrollo
 Flutter 3.29.3, JDK 17 y Android SDK. Generar host Android desde la plantilla fijada:
 ```bash
