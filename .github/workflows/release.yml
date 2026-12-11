@@ -1,0 +1,14 @@
+name: Android release (blocked)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Report pending acceptance
+        run: |
+          echo "::error::Distribution disabled. Image provenance acceptance, release authorization and signing review are pending. See docs/PRODUCCION.md."
+          exit 1

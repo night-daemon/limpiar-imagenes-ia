@@ -29,6 +29,8 @@ jobs:
           grep -F 'android:label="Limpiar Metadatos IA"' android/app/src/main/AndroidManifest.xml
           grep -F '@mipmap/limpiar_imagenes_launcher' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
+      - name: Verify dependency lockfile stability
+        run: git diff --no-ext-diff --exit-code -- pubspec.yaml pubspec.lock
       - name: Validate quality scripts
         run: |
           bash -n tool/quality.sh
@@ -103,58 +105,3 @@ jobs:
           disk-size: 3G
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash tool/android_smoke.sh dist/app-release.apk
-
-  prerelease:
-    needs: [pilot, smoke]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-      pull-requests: read
-    steps:
-      - name: Verify maintainer authorization for merged PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          COMMIT_SHA: ${{ github.sha }}
-          OWNER_ID: '155704890'
-        shell: bash
-        run: |
-          set -euo pipefail
-          # The merge must correspond to this exact main commit.
-          prs=$(gh api --paginate --slurp "repos/$GH_REPO/commits/$COMMIT_SHA/pulls" | jq -c 'add')
-          pr=$(jq -r --arg sha "$COMMIT_SHA" '[.[] | select(.base.ref == "main" and .merge_commit_sha == $sha and .merged_at != null)] | if length == 1 then .[0].number else empty end' <<< "$prs")
-          test -n "$pr" || { echo 'No matching merged pull request'; exit 1; }
-          data=$(gh api "repos/$GH_REPO/pulls/$pr")
-          jq -e --arg sha "$COMMIT_SHA" --argjson owner "$OWNER_ID" '.merged == true and .base.ref == "main" and .merge_commit_sha == $sha and .merged_by.id == $owner' <<< "$data" >/dev/null
-          author=$(jq -r '.user.id' <<< "$data")
-          head=$(jq -r '.head.sha' <<< "$data")
-          # Temporary, finite owner-authored PR exceptions: 7, 8, 9 and 10 only.
-          # Each still requires an exact merged main commit, owner merge and green pilot/smoke.
-          # All other PRs require a distinct author and owner approval of the exact head.
-          if [[ ( "$pr" == 7 || "$pr" == 8 || "$pr" == 9 || "$pr" == 10 ) && "$author" == "$OWNER_ID" ]]; then
-            echo "Temporary exception PR $pr: owner merge verified; no independent review claimed."
-          else
-            test "$author" != "$OWNER_ID" || { echo 'Owner cannot approve own PR'; exit 1; }
-            gh api --paginate --slurp "repos/$GH_REPO/pulls/$pr/reviews" | jq -e --argjson owner "$OWNER_ID" --arg head "$head" '
-              add | map(select(.user.id == $owner and (.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED"))) | sort_by(.submitted_at, .id) | last | .state == "APPROVED" and .commit_id == $head
-            ' >/dev/null
-          fi
-      - uses: actions/download-artifact@v4
-        with:
-          name: oneCleanIA-private
-          path: dist
-      - name: Publish verified private candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          COMMIT_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          (cd dist && sha256sum -c SHA256SUMS.txt)
-          tag="candidate-${COMMIT_SHA:0:12}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Candidate already published for this commit."
-          else
-            gh release create "$tag" --target "$COMMIT_SHA" --prerelease --title "Limpiar Metadatos IA - candidato $tag" --notes "APK privado en modo release, firmado automáticamente con certificado de prueba. Puede requerir reinstalación en futuras versiones. No apto para tiendas ni certificado en dispositivos físicos. Candidato experimental; no certifica autenticidad ni verificación de SynthID. No apto para publicación en tienda sin revisión de alcance y cumplimiento." dist/app-release.apk dist/SHA256SUMS.txt dist/PERMISSIONS.txt dist/SIGNATURE.txt dist/BUILD_INFO.txt
-          fi
