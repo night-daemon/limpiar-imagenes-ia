@@ -9,10 +9,10 @@ Auditoría de hasta 20 imágenes en modo solo lectura, vista ampliable y cierre 
 ## Distribución
 Proyecto de código abierto bajo licencia MIT. Google Play queda fuera del alcance actual. Los candidatos históricos son públicos y experimentales; no se consideran versiones de producción. Véase [distribución y aceptación](docs/PRODUCCION.md) y [seguridad](SECURITY.md).
 
-## APK
-[Android CI](https://github.com/night-daemon/limpiar-metadatos-ia/actions/workflows/android.yml): abrir una ejecución exitosa y descargar el artefacto **oneCleanIA-private** (nueva CI). Descomprimir e instalar app-release.apk en Android. Comparar SHA256SUMS.txt antes de instalar. Modo release con firma automática de prueba, no firma comercial. BUILD_INFO.txt identifica el commit y el versionCode de candidatos generados con la nueva CI. Los candidatos anteriores siguen disponibles como APK debug.
+## Compilación y distribución
+[Android CI](https://github.com/night-daemon/limpiar-metadatos-ia/actions/workflows/android.yml) valida formato, dependencias, análisis, pruebas, compilación y emulador. Los artefactos de CI son material experimental de prueba; el nombre histórico no implica acceso privado. La firma de prueba no garantiza actualizaciones. Las versiones históricas en Releases no constituyen una certificación de producción.
 
-Las compilaciones de PR integrados por el propietario y aprobadas por CI pueden publicarse como pre-releases en [Releases](https://github.com/night-daemon/limpiar-metadatos-ia/releases). La firma de prueba no requiere claves del propietario; no equivale a firma permanente. Si cambia el certificado, se necesita reinstalar; respaldar datos. Validación física y rendimiento no certificados; véase [docs/PRODUCCION.md](docs/PRODUCCION.md).
+La publicación automática está deshabilitada. El flujo independiente de distribución permanece bloqueado hasta resolver las condiciones de [distribución y aceptación](docs/PRODUCCION.md). La validación de CI no autoriza una publicación.
 
 ## Identidad
 ![Identidad visual de Limpiar Metadatos IA](branding/feature-graphic.svg)

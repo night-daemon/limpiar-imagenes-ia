@@ -22,3 +22,7 @@
 - CI #8, commit fb345cc: 30 pruebas Flutter aprobadas, análisis sin incidencias y APK debug compilado. Emulador pendiente al comprobar.
 - Se elimina el flujo de firma manual en esta rama. Nueva CI construye en modo release con firma automática de prueba, verifica manifiesto, firma y checksum; ejecución pendiente.
 - Se retiran firma comercial y validación física como puertas de distribución privada; riesgo de reinstalación entre versiones y rendimiento físico no medido. Auditoría de dependencias pendiente.
+
+## Separación de CI y distribución (2026-12-10)
+- PR de dependencias #8–#11 fusionados. La ejecución main 48711544155 completó pilot y smoke; prerelease falló por ausencia de aprobación formal. Otras dos ejecuciones main fallaron por HTTP 429 de Maven.
+- Cambio propuesto: CI sin publicación automática, control de lockfile y flujo manual de distribución bloqueado. La validación del cambio requiere CI verde. No se modifican el motor ni las reglas de protección; procedencia y firma siguen pendientes.
