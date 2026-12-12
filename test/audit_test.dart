@@ -34,4 +34,21 @@ void main() {
   test('malformed file fails', () {
     expect(() => auditBytes(Uint8List(16)), throwsFormatException);
   });
+  test('empty input fails without mutating input', () {
+    final empty = Uint8List(0);
+    expect(() => auditBytes(empty), throwsFormatException);
+    expect(empty, isEmpty);
+  });
+  test('unknown format fails without mutating input', () {
+    final unknown = Uint8List.fromList([0x00, 0x01, 0x02, 0x03, 0x04, 0x05]);
+    final before = Uint8List.fromList(unknown);
+    expect(() => auditBytes(unknown), throwsFormatException);
+    expect(unknown, before);
+  });
+  test('truncated JPEG fails without mutating input', () {
+    final truncated = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xEB, 0x00, 0x10]);
+    final before = Uint8List.fromList(truncated);
+    expect(() => auditBytes(truncated), throwsFormatException);
+    expect(truncated, before);
+  });
 }
