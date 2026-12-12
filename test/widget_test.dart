@@ -17,4 +17,14 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('soporta escalado de texto en controles principales', (tester) async {
+    await tester.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(1.5)),
+        child: OneCleanApp(),
+      ),
+    );
+    expect(find.text('Auditar lote (solo lectura)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
