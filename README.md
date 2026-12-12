@@ -32,3 +32,16 @@ flutter test
 flutter build apk --release
 ```
 No subir imágenes privadas al repositorio. Véanse docs/CRITERIOS_ACEPTACION.md y docs/ESTADO.md. La CI debe aprobarse antes de considerar el candidato instalable. Repositorio público bajo licencia MIT. Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para las reglas de contribución, aprobación y publicación.
+
+## Preguntas frecuentes sobre metadatos (FAQ)
+
+- **¿Qué son los metadatos EXIF, la ubicación y la fecha?**  
+  Son datos incrustados dentro del archivo de imagen (por ejemplo, `EXIF: modelo = Cámara Ficticia X1`, `fecha = 2026-01-15 10:30`, `GPS = 19.4326, -99.1332`). Pueden revelar dónde, cuándo y con qué dispositivo se tomó una foto, por lo que afectan a la **privacidad**.
+- **¿Qué son los perfiles de color (ICC)?**  
+  Información técnica (`ICC`) que indica cómo interpretar los colores de la imagen para que se vea fielmente en distintas pantallas. No identifican a la persona ni el lugar, y se conservan para mantener la calidad visual.
+- **¿Qué son las credenciales de procedencia (por ejemplo, C2PA)?**  
+  Son marcas o manifiestos pensados para describir el origen o historial de edición de un archivo (**autenticidad**). A diferencia de EXIF, no buscan describir datos personales de cámara, aunque algunos flujos experimentales pueden retirarlos junto con otros segmentos.
+- **¿El inspector valida firmas o detecta SynthID?**  
+  No. El inspector funciona en modo **solo lectura estructural**: muestra qué bloques o etiquetas están presentes en el archivo, pero **no valida firmas criptográficas** ni identifica marcas de agua invisibles como **SynthID**.
+- **¿Qué garantías y límites tiene la limpieza?**  
+  La herramienta busca retirar metadatos comunes sin recomprimir ni alterar el archivo original, pero **no promete eliminación universal** de todo rastro en cualquier formato ni certifica autenticidad. Tampoco borra copias previas en cachés del sistema o servicios externos.
