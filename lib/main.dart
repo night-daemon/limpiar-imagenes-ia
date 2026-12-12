@@ -334,14 +334,17 @@ class _HomeState extends State<Home> {
             ],
             if (auditResults.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(
-                'Auditoría: $auditDone/$auditTotal',
-                style: Theme.of(context).textTheme.titleMedium,
+              Semantics(
+                header: true,
+                child: Text(
+                  'Auditoría: $auditDone/$auditTotal',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               for (final line in auditResults)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(line),
+                  child: SelectableText(line),
                 ),
               const Text(
                 'No se han modificado archivos. La ausencia de un contenedor reconocido no prueba autenticidad.',
